@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SAP DM"/>
+<title>SAP Digital Manufacturing</title>
+<link rel="manifest" href="manifest.json"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --brand:#0070F2;--brand-dk:#0057CC;--brand-lt:#E8F3FF;
+  --shell:#1D2D3E;--bg:#F5F6F7;--base:#FFFFFF;
+  --text:#1D2D3E;--text2:#556B82;--brd:#C5C5C5;--brd-lt:#EDEDED;
+  --success:#256F3A;--success-bg:#EEF5F0;
+  --warn:#E76500;--warn-bg:#FEF7F1;
+  --error:#AA0808;--error-bg:#FFEAEA;
+  --shadow:0 2px 8px rgba(0,0,0,.10);--shadow-md:0 4px 16px rgba(0,0,0,.13);
+  --r:10px;
+  --font:"72","72 Brand",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+@font-face{font-family:"72";font-weight:400;src:url("https://ui5.sap.com/resources/sap/ui/core/themes/base/fonts/72-Regular.woff2") format("woff2");}
+@font-face{font-family:"72";font-weight:700;src:url("https://ui5.sap.com/resources/sap/ui/core/themes/base/fonts/72-Bold.woff2") format("woff2");}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);}
+.app{position:relative;width:100%;max-width:1024px;height:100dvh;margin:0 auto;overflow:hidden;background:var(--bg);}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--bg);transition:transform .28s cubic-bezier(.4,0,.2,1);}
+.screen.hidden{transform:translateX(100%);pointer-events:none;}
+.screen.active{transform:translateX(0);z-index:1;}
+.screen::-webkit-scrollbar{display:none;}
+
+/* SHELL BAR */
+.shell{background:var(--shell);color:#fff;padding:calc(var(--st)+10px) 14px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
+.shell-logo{width:34px;height:34px;flex-shrink:0;}
+.shell-titles{flex:1;min-width:0;}
+.shell-title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.shell-sub{font-size:11px;opacity:.65;display:block;margin-top:1px;}
+.shell-back{background:none;border:none;color:#fff;cursor:pointer;padding:4px;display:flex;align-items:center;border-radius:4px;}
+.shell-icon{background:rgba(255,255,255,.12);border:none;color:#fff;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;width:32px;height:32px;}
+.shell-actions{display:flex;gap:6px;}
+
+/* ── HOME ── */
+.home-banner{background:linear-gradient(135deg,#002F6C 0%,#0070F2 100%);padding:16px;color:#fff;}
+.home-banner-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.hb-plant{font-size:17px;font-weight:700;}
+.hb-shift{font-size:12px;opacity:.8;margin-top:3px;}
+.hb-date{font-size:13px;font-weight:700;text-align:right;}
+.hb-time{font-size:11px;opacity:.75;margin-top:2px;text-align:right;}
+.kpi-strip{background:var(--base);border-bottom:1px solid var(--brd-lt);display:flex;}
+.ks{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px;gap:2px;border-right:1px solid var(--brd-lt);cursor:pointer;touch-action:manipulation;transition:background .15s;}
+.ks:last-child{border-right:none;}
+.ks:active{background:var(--bg);}
+.ks-arr{font-size:9px;color:var(--brd);margin-top:1px;}
+.ks-val{font-size:20px;font-weight:700;}
+.ks-val.blue{color:var(--brand);}
+.ks-val.green{color:var(--success);}
+.ks-val.orange{color:var(--warn);}
+.ks-val.red{color:var(--error);}
+.ks-lbl{font-size:9px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.3px;text-align:center;}
+.home-apps{padding:16px 14px 8px;}
+.home-apps-lbl{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.tiles{display:flex;flex-direction:column;gap:10px;}
+.tile{background:var(--base);border-radius:14px;border:1px solid var(--brd-lt);box-shadow:var(--shadow-md);padding:16px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.tile:active{transform:scale(.98);box-shadow:var(--shadow);}
+.tile-icon{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tile-icon.op{background:linear-gradient(135deg,#002F6C,#0070F2);}
+.tile-icon.an{background:linear-gradient(135deg,#1B5C30,#36B37E);}
+.tile-body{flex:1;min-width:0;}
+.tile-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+.tile-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;}
+.tile-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:700;}
+.tag-b{background:var(--brand-lt);color:var(--brand);}
+.tag-g{background:var(--success-bg);color:var(--success);}
+.tag-o{background:var(--warn-bg);color:var(--warn);}
+.tile-arrow{display:flex;align-items:center;color:var(--text2);flex-shrink:0;margin-top:4px;}
+.home-footer{padding:20px 14px calc(var(--sb)+20px);text-align:center;font-size:11px;color:var(--text2);}
+
+/* FILTER BAR */
+.filter-bar{background:var(--base);padding:10px 12px;border-bottom:1px solid var(--brd-lt);display:flex;gap:10px;}
+.flt{flex:1;display:flex;flex-direction:column;gap:3px;}
+.flt label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;}
+.flt select{width:100%;padding:7px 26px 7px 9px;border:1px solid var(--brd);border-radius:6px;background:var(--base);color:var(--text);font-family:var(--font);font-size:13px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23556B82' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer;}
+.flt select:focus{outline:2px solid var(--brand);border-color:var(--brand);}
+.sec-hdr{padding:12px 14px 6px;display:flex;align-items:center;justify-content:space-between;}
+.sec-title{font-size:14px;font-weight:700;}
+.sec-badge{background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.order-list{padding:0 12px calc(var(--sb)+20px);display:flex;flex-direction:column;gap:8px;}
+
+/* ORDER CARD */
+.card{background:var(--base);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--brd-lt);overflow:hidden;transition:transform .1s;}
+.card:active{transform:scale(.99);}
+.card-head{padding:10px 12px 8px;border-bottom:1px solid var(--brd-lt);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-id{font-size:13px;font-weight:700;color:var(--brand);}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;}
+.badge-r{background:var(--success-bg);color:var(--success);}
+.badge-p{background:var(--brand-lt);color:var(--brand);}
+.badge-h{background:var(--warn-bg);color:var(--warn);}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.dot-g{background:var(--success);}
+.dot-b{background:var(--brand);}
+.dot-o{background:var(--warn);}
+.card-body{padding:8px 12px 6px;}
+.card-mat{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;margin-bottom:3px;}
+.card-mat b{color:var(--text);font-weight:600;}
+.card-op{font-size:14px;font-weight:700;}
+.card-meta{display:flex;gap:14px;margin-top:5px;}
+.meta{font-size:11px;color:var(--text2);}
+.meta b{color:var(--text);font-weight:600;}
+.card-foot{padding:8px 12px;border-top:1px solid var(--brd-lt);display:flex;align-items:center;gap:8px;}
+.prog-track{flex:1;height:5px;background:var(--brd-lt);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--brand);border-radius:3px;}
+.prog-lbl{font-size:11px;color:var(--text2);white-space:nowrap;}
+
+/* BUTTONS */
+.btn{font-family:var(--font);font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--brand);color:#fff;}
+.btn-primary:active{background:var(--brand-dk);}
+.btn-primary:disabled{background:#C5C5C5;color:#8C8C8C;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);}
+.btn-ghost:active{background:var(--brand-lt);}
+.btn-success{background:var(--success);color:#fff;}
+.btn-success:active{background:#1A5229;}
+.btn-icon{background:var(--brand-lt);color:var(--brand);border:1px solid var(--brd-lt);padding:7px;min-width:34px;height:34px;}
+.btn-sm{font-size:11px;padding:5px 9px;}
+
+/* SCREEN 2 – ORDER DETAIL */
+.order-banner{background:var(--base);padding:10px 14px;border-bottom:2.5px solid var(--brand);}
+.ob-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.ob-id{font-size:15px;font-weight:700;}
+.chip{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--brand-lt);color:var(--brand);font-weight:600;border:1px solid #B8D8F8;}
+.ob-stats{display:flex;gap:16px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:1px;}
+.stat-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;font-weight:600;}
+.stat-val{font-size:13px;font-weight:700;}
+.tab-bar{background:var(--base);display:flex;border-bottom:1px solid var(--brd-lt);padding:0 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab{padding:10px 12px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand);}
+.tab-badge{background:var(--brand);color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;font-weight:700;}
+.tab-content{padding:12px 12px calc(var(--sb)+130px);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.wi-step{background:var(--base);border-radius:var(--r);border:1px solid var(--brd-lt);padding:11px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.step-num{width:26px;height:26px;background:var(--brand);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px;}
+.step-num.done{background:var(--success);}
+.step-body{flex:1;}
+.step-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.step-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+.step-check{width:20px;height:20px;flex-shrink:0;margin-top:3px;accent-color:var(--brand);cursor:pointer;}
+.comp-table{background:var(--base);border-radius:var(--r);border:1px solid var(--brd-lt);overflow:hidden;margin-bottom:10px;}
+.tbl-head{background:var(--bg);display:grid;grid-template-columns:1fr 48px 48px 60px;padding:7px 12px;gap:6px;border-bottom:1px solid var(--brd-lt);}
+.tbl-head span{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;}
+.tbl-row{display:grid;grid-template-columns:1fr 48px 48px 60px;padding:10px 12px;gap:6px;border-bottom:1px solid var(--brd-lt);align-items:center;}
+.tbl-row:last-child{border-bottom:none;}
+.comp-id{font-size:12px;font-weight:700;}
+.comp-desc{font-size:10px;color:var(--text2);margin-top:1px;}
+.qty-ok{font-size:12px;font-weight:700;color:var(--success);}
+.qty-miss{font-size:12px;font-weight:700;color:var(--warn);}
+.act-item{background:var(--base);border-radius:var(--r);border:1px solid var(--brd-lt);padding:11px;margin-bottom:8px;}
+.act-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.act-name{font-size:13px;font-weight:700;}
+.act-type{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--brand-lt);color:var(--brand);font-weight:700;}
+.act-row{display:flex;align-items:center;gap:8px;}
+.act-input{flex:1;padding:8px 10px;border:1px solid var(--brd);border-radius:6px;font-family:var(--font);font-size:14px;background:var(--bg);}
+.act-input:focus{outline:2px solid var(--brand);border-color:var(--brand);}
+.act-unit{font-size:12px;color:var(--text2);min-width:28px;}
+.hint{font-size:11px;color:var(--text2);padding:6px 2px;}
+.action-footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1024px;background:var(--base);border-top:1px solid var(--brd-lt);padding:10px 14px calc(var(--sb)+10px);display:flex;gap:8px;box-shadow:0 -4px 16px rgba(0,0,0,.09);z-index:200;}
+.action-footer .btn{flex:1;min-width:0;font-size:12px;}
+
+/* ANALYTICS */
+.an-tab-bar{background:var(--base);display:flex;border-bottom:1px solid var(--brd-lt);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.an-tab-bar::-webkit-scrollbar{display:none;}
+.an-tab{padding:10px 14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.an-tab.active{color:var(--brand);border-bottom-color:var(--brand);}
+.an-panel{display:none;padding-bottom:calc(var(--sb)+20px);}
+.an-panel.active{display:block;}
+.pad12{padding:12px;}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;}
+.kpi-card{background:var(--base);border-radius:12px;border:1px solid var(--brd-lt);padding:14px 12px;box-shadow:var(--shadow);}
+.kpi-val{font-size:28px;font-weight:700;line-height:1;}
+.kpi-val.good{color:var(--success);}
+.kpi-val.warn{color:var(--warn);}
+.kpi-val.info{color:var(--brand);}
+.kpi-val.err{color:var(--error);}
+.kpi-lbl{font-size:11px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:4px;}
+.kpi-trend{font-size:11px;margin-top:4px;}
+.kpi-trend.up{color:var(--success);}
+.kpi-trend.dn{color:var(--error);}
+.kpi-trend.neu{color:var(--text2);}
+.sc{background:var(--base);border-radius:12px;border:1px solid var(--brd-lt);padding:14px;box-shadow:var(--shadow);margin:0 12px 12px;}
+.sc-title{font-size:13px;font-weight:700;margin-bottom:14px;}
+.oee-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:44px;}
+.oee-row:last-child{margin-bottom:0;}
+.oee-lbl{font-size:12px;color:var(--text2);width:90px;flex-shrink:0;}
+.oee-track{flex:1;height:10px;background:var(--brd-lt);border-radius:5px;overflow:hidden;}
+.oee-fill{height:100%;border-radius:5px;transition:width .7s ease;}
+.oee-pct{font-size:12px;font-weight:700;width:36px;text-align:right;flex-shrink:0;}
+.shift-card{background:linear-gradient(135deg,#002F6C,#0070F2);color:#fff;border-radius:12px;margin:0 12px 12px;padding:14px;box-shadow:var(--shadow-md);}
+.shift-lbl{font-size:11px;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.shift-row{display:flex;}
+.shift-m{flex:1;display:flex;flex-direction:column;gap:2px;border-right:1px solid rgba(255,255,255,.2);padding:0 8px;}
+.shift-m:first-child{padding-left:2px;}
+.shift-m:last-child{border-right:none;}
+.shift-val{font-size:22px;font-weight:700;}
+.shift-mlbl{font-size:10px;opacity:.7;font-weight:600;}
+.chart-card{background:var(--base);border-radius:12px;border:1px solid var(--brd-lt);padding:14px;box-shadow:var(--shadow);margin:0 12px 12px;}
+.chart-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+.chart-wrap{position:relative;}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.alert-card{border-radius:12px;padding:12px 14px;margin:0 12px 10px;display:flex;align-items:center;gap:10px;}
+.alert-card.red{background:var(--error-bg);border:1px solid #F5C5C5;}
+.alert-card.orange{background:var(--warn-bg);border:1px solid #F8C9A0;}
+.alert-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.alert-icon.red{background:var(--error);}
+.alert-icon.orange{background:var(--warn);}
+.alert-title{font-size:13px;font-weight:700;}
+.alert-title.red{color:var(--error);}
+.alert-title.orange{color:var(--warn);}
+.alert-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.opl-head{background:var(--bg);display:grid;grid-template-columns:1fr 50px 60px 72px;padding:7px 14px;gap:6px;border-bottom:1px solid var(--brd-lt);}
+.opl-head span{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;}
+.opl-row{display:grid;grid-template-columns:1fr 50px 60px 72px;padding:10px 14px;gap:6px;align-items:center;border-bottom:1px solid var(--brd-lt);}
+.opl-row:last-child{border-bottom:none;}
+.opl-id{font-size:11px;font-weight:700;color:var(--brand);}
+.opl-mat{font-size:10px;color:var(--text2);}
+.opl-qty{font-size:12px;font-weight:600;}
+.opl-bar-wrap{height:6px;background:var(--brd-lt);border-radius:3px;overflow:hidden;margin-top:3px;}
+.opl-bar-fill{height:100%;border-radius:3px;}
+.opl-pct{font-size:12px;font-weight:700;}
+.cs-head{background:var(--bg);display:grid;grid-template-columns:1fr 44px 44px 1fr;padding:7px 14px;gap:6px;border-bottom:1px solid var(--brd-lt);}
+.cs-head span{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;}
+.cs-row{display:grid;grid-template-columns:1fr 44px 44px 1fr;padding:10px 14px;gap:6px;align-items:center;border-bottom:1px solid var(--brd-lt);}
+.cs-row:last-child{border-bottom:none;}
+.cs-id{font-size:12px;font-weight:700;}
+.cs-desc{font-size:10px;color:var(--text2);}
+.cs-bar-wrap{height:7px;background:var(--brd-lt);border-radius:4px;overflow:hidden;}
+.cs-bar-fill{height:100%;border-radius:4px;}
+.divider{height:1px;background:var(--brd-lt);margin:8px 0;}
+
+/* TOAST */
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%) translateY(-16px);padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:1000;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.t-dark{background:var(--text);color:#fff;}
+.t-success{background:var(--success);color:#fff;}
+.t-warn{background:var(--warn);color:#fff;}
+.t-error{background:var(--error);color:#fff;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--base);border-radius:16px 16px 0 0;padding:6px 16px calc(var(--sb)+20px);width:100%;max-height:75vh;overflow-y:auto;animation:slideUp .28s ease;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:38px;height:4px;background:var(--brd);border-radius:2px;margin:10px auto 14px;}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:14px;}
+.stepper{display:flex;align-items:center;gap:6px;margin-top:10px;}
+.stepper button{width:32px;height:32px;background:var(--brand-lt);border:1px solid var(--brd);border-radius:6px;font-size:18px;cursor:pointer;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;}
+.stepper input{width:60px;text-align:center;padding:6px;border:1px solid var(--brd);border-radius:6px;font-family:var(--font);font-size:15px;font-weight:700;}
+
+/* ── DRILL-DOWN ── */
+.tappable{cursor:pointer;touch-action:manipulation;transition:transform .1s, box-shadow .1s;}
+.tappable:active{transform:scale(.98);}
+.kpi-card.tappable{position:relative;}
+.kpi-card.tappable::after{content:'›';position:absolute;top:8px;right:10px;font-size:16px;color:var(--text2);opacity:.5;}
+.dd-back-btn{background:none;border:none;color:#fff;cursor:pointer;padding:4px;display:flex;align-items:center;border-radius:4px;}
+.dd-badge{background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap;}
+.dd-section{margin:14px 12px 0;}
+.dd-section-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.dd-section-title::after{content:'';flex:1;height:1px;background:var(--brd-lt);}
+/* OEE factor cards */
+.factor-row{display:flex;gap:8px;margin-bottom:0;}
+.factor-card{flex:1;background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:14px 10px;box-shadow:var(--shadow);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;}
+.factor-val{font-size:22px;font-weight:700;}
+.factor-lbl{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-top:4px;}
+.factor-impact{font-size:11px;margin-top:6px;padding:3px 7px;border-radius:4px;font-weight:600;display:inline-block;}
+/* Downtime timeline */
+.dt-item{background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.dt-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.dt-dot.fault{background:var(--error);}
+.dt-dot.maint{background:var(--brand);}
+.dt-dot.material{background:var(--warn);}
+.dt-body{flex:1;}
+.dt-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.dt-type{font-size:13px;font-weight:700;}
+.dt-dur{font-size:12px;font-weight:700;color:var(--error);background:var(--error-bg);padding:2px 8px;border-radius:4px;}
+.dt-meta{font-size:12px;color:var(--text2);line-height:1.5;}
+.dt-impact{font-size:12px;color:var(--error);margin-top:4px;}
+/* Order drill row */
+.od-row{background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:11px 12px;margin-bottom:8px;}
+.od-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.od-id{font-size:13px;font-weight:700;color:var(--brand);}
+.od-status{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600;}
+.od-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;}
+.od-field{display:flex;flex-direction:column;gap:1px;}
+.od-field-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;font-weight:600;}
+.od-field-val{font-size:13px;font-weight:700;}
+.od-progress{height:6px;background:var(--brd-lt);border-radius:3px;overflow:hidden;margin-top:4px;}
+.od-progress-fill{height:100%;border-radius:3px;}
+.od-progress-label{font-size:11px;color:var(--text2);margin-top:3px;}
+/* NC / Quality rows */
+.nc-row{background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.nc-type-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;flex-shrink:0;margin-top:2px;}
+.nc-type-scrap{background:var(--error-bg);color:var(--error);}
+.nc-type-rework{background:var(--warn-bg);color:var(--warn);}
+.nc-body{flex:1;}
+.nc-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.nc-meta{font-size:12px;color:var(--text2);line-height:1.6;}
+.nc-qty-badge{font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--brd-lt);padding:2px 8px;border-radius:4px;margin-top:4px;display:inline-block;}
+/* Component pending rows */
+.cp-row{background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:14px;margin-bottom:10px;}
+.cp-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.cp-id{font-size:13px;font-weight:700;}
+.cp-desc{font-size:12px;color:var(--text2);margin-top:1px;}
+.cp-missing{font-size:12px;font-weight:700;color:var(--error);background:var(--error-bg);padding:3px 8px;border-radius:4px;flex-shrink:0;}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.cp-field{display:flex;flex-direction:column;gap:1px;}
+.cp-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;font-weight:600;}
+.cp-val{font-size:13px;font-weight:700;}
+.cp-bar-wrap{height:5px;background:var(--brd-lt);border-radius:3px;overflow:hidden;margin-bottom:4px;}
+.cp-bar-fill{height:100%;background:var(--error);border-radius:3px;}
+.cp-link{font-size:12px;font-weight:600;color:var(--brand);display:flex;align-items:center;gap:4px;margin-top:6px;cursor:pointer;}
+/* Summary stat row */
+.dd-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dd-stat{flex:1;background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:12px 10px;text-align:center;box-shadow:var(--shadow);}
+.dd-stat-val{font-size:22px;font-weight:700;line-height:1.1;}
+.dd-stat-lbl{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-top:4px;}
+/* Performance cycle-time rows */
+.perf-row{background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:11px 12px;margin-bottom:8px;}
+.perf-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.perf-id{font-size:13px;font-weight:700;color:var(--brand);}
+.perf-delta{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;}
+.perf-delta.slow{background:var(--error-bg);color:var(--error);}
+.perf-delta.fast{background:var(--success-bg);color:var(--success);}
+.perf-bars{display:grid;grid-template-columns:72px 1fr;gap:6px;align-items:center;}
+.perf-bar-lbl{font-size:12px;color:var(--text2);}
+.perf-bar-track{height:8px;background:var(--brd-lt);border-radius:4px;overflow:hidden;position:relative;}
+.perf-bar-fill{height:100%;border-radius:4px;}
+.perf-bar-val{font-size:12px;font-weight:700;color:var(--text);margin-left:6px;}
+/* Spacer at bottom of drilldown */
+.dd-bot-space{height:60px;}
+/* Defect code table */
+.defect-table{background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);overflow:hidden;margin-bottom:8px;}
+.defect-head{background:var(--bg);display:grid;grid-template-columns:66px 1fr 42px 48px;padding:8px 12px;gap:4px;border-bottom:1px solid var(--brd-lt);}
+.defect-head span{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;}
+.defect-row{display:grid;grid-template-columns:66px 1fr 42px 48px;padding:10px 12px;gap:4px;border-bottom:1px solid var(--brd-lt);align-items:center;}
+.defect-row:last-child{border-bottom:none;}
+.defect-code{font-size:12px;font-weight:700;color:var(--brand);}
+.defect-desc{font-size:12px;color:var(--text);}
+.defect-qty{font-size:12px;font-weight:700;}
+.defect-type{font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;}
+
+/* ══════════════════════════════════════
+   SETTINGS SCREEN
+══════════════════════════════════════ */
+.stg-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;}
+.stg-badge-off{background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);}
+.stg-badge-ok{background:#D7F0E3;color:#1B7A46;}
+.stg-badge-err{background:#FFE5E5;color:#CC1B1B;}
+
+.stg-section{background:var(--base);border-radius:12px;border:1px solid var(--brd-lt);margin:14px 12px 0;box-shadow:var(--shadow);overflow:hidden;}
+.stg-section-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 14px;cursor:pointer;user-select:none;-webkit-user-select:none;gap:8px;}
+.stg-section-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px;}
+.stg-guide-body{padding:0 14px 14px;border-top:1px solid var(--brd-lt);}
+.stg-guide-body.stg-collapsed{display:none;}
+
+.stg-note{background:var(--info-bg,#E8F3FF);border-left:3px solid var(--brand);border-radius:0 6px 6px 0;padding:10px 12px;font-size:12px;color:var(--text);line-height:1.55;margin-bottom:14px;}
+.stg-note-warn{background:var(--warn-bg,#FFF8EC);border-left-color:var(--warn,#E8830A);margin-bottom:0;}
+
+.stg-step{display:flex;gap:12px;margin-bottom:14px;}
+.stg-step-num{width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.stg-step-body{flex:1;}
+.stg-step-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.stg-step-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+
+.stg-code-block{background:var(--bg);border:1px solid var(--brd-lt);border-radius:8px;padding:10px 12px;margin-top:8px;}
+.stg-code-row{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11.5px;line-height:1.4;}
+.stg-code-key{font-family:monospace;color:var(--brand);font-weight:600;white-space:nowrap;}
+.stg-code-arrow{color:var(--text2);flex-shrink:0;}
+.stg-code-val{color:var(--text2);}
+
+.stg-field{padding:0 14px 14px;}
+.stg-label{font-size:12px;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.stg-input{width:100%;padding:11px 12px;border:1.5px solid var(--brd);border-radius:8px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;box-sizing:border-box;transition:border-color .15s;}
+.stg-input:focus{border-color:var(--brand);}
+.stg-input-sm{width:120px;}
+.stg-hint{font-size:11px;color:var(--text2);margin-top:5px;line-height:1.45;}
+.stg-hint code{font-size:10.5px;background:var(--bg);padding:1px 4px;border-radius:3px;border:1px solid var(--brd-lt);font-family:monospace;color:var(--brand);}
+
+.stg-eye{background:none;border:none;cursor:pointer;padding:2px;color:var(--text2);display:flex;align-items:center;}
+.stg-btn-row{display:flex;gap:8px;padding:4px 14px 14px;}
+.stg-btn-row .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;padding:12px 10px;}
+
+.stg-scope-list{padding:0 14px 4px;}
+.stg-scope-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--brd-lt);}
+.stg-scope-row:last-child{border-bottom:none;}
+.stg-scope-tag{font-size:11px;font-weight:700;font-family:monospace;background:var(--info-bg,#E8F3FF);color:var(--brand);padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.stg-scope-desc{font-size:12px;color:var(--text2);line-height:1.4;}
+
+/* ═══ TABLET RESPONSIVE (≥768px) ═══ */
+@media(min-width:768px){
+  /* General scaling */
+  .shell{padding:calc(var(--st)+14px) 24px 14px;gap:14px;}
+  .shell-title{font-size:17px;}
+  .shell-sub{font-size:12px;}
+  .shell-logo{width:40px;height:40px;}
+  .shell-icon{width:38px;height:38px;}
+
+  /* Home banner */
+  .home-banner{padding:24px 28px;}
+  .hb-plant{font-size:22px;}
+  .hb-shift{font-size:14px;}
+  .hb-date{font-size:15px;}
+  .hb-time{font-size:13px;}
+
+  /* KPI strip – spread out */
+  .kpi-strip{padding:6px 0;}
+  .ks{padding:14px 8px;gap:4px;}
+  .ks-val{font-size:26px;}
+  .ks-lbl{font-size:11px;}
+  .ks-arr{font-size:10px;}
+
+  /* Home tiles – 2 across */
+  .home-apps{padding:20px 24px 12px;}
+  .home-apps-lbl{font-size:13px;margin-bottom:14px;}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .tile{padding:20px 18px;}
+  .tile-icon{width:60px;height:60px;border-radius:15px;}
+  .tile-name{font-size:17px;}
+  .tile-desc{font-size:13px;}
+  .tag{font-size:11px;padding:3px 10px;}
+
+  /* Filter bar */
+  .filter-bar{padding:12px 24px;gap:16px;}
+  .flt label{font-size:11px;}
+  .flt select{font-size:14px;padding:9px 30px 9px 12px;}
+
+  /* Order list – 2-column grid */
+  .sec-hdr{padding:14px 24px 8px;}
+  .sec-title{font-size:16px;}
+  .order-list{padding:0 20px calc(var(--sb)+24px);display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .card-head{padding:12px 14px 10px;}
+  .card-id{font-size:14px;}
+  .card-body{padding:10px 14px 8px;}
+  .card-op{font-size:15px;}
+  .card-meta{gap:18px;margin-top:6px;}
+  .meta{font-size:12px;}
+  .card-foot{padding:10px 14px;}
+
+  /* Order detail */
+  .order-banner{padding:14px 24px;}
+  .ob-id{font-size:17px;}
+  .ob-stats{gap:24px;}
+  .stat-lbl{font-size:11px;}
+  .stat-val{font-size:14px;}
+  .tab-bar{padding:0 16px;}
+  .tab{padding:12px 18px;font-size:14px;}
+  .tab-content{padding:16px 20px calc(var(--sb)+140px);}
+  .wi-step{padding:14px 16px;margin-bottom:10px;}
+  .step-title{font-size:14px;}
+  .step-desc{font-size:13px;}
+  .tbl-head,.tbl-row{grid-template-columns:1fr 64px 64px 80px;padding:10px 16px;gap:10px;}
+  .comp-id{font-size:13px;}
+  .qty-ok,.qty-miss{font-size:13px;}
+  .act-item{padding:14px 16px;margin-bottom:10px;}
+  .act-name{font-size:14px;}
+  .act-input{font-size:15px;padding:10px 12px;}
+  .action-footer{padding:14px 24px calc(var(--sb)+14px);gap:12px;}
+  .action-footer .btn{font-size:14px;padding:12px 16px;}
+
+  /* Analytics – wider KPI grid */
+  .kpi-grid{grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 24px;}
+  .kpi-card{padding:18px 14px;}
+  .kpi-val{font-size:32px;}
+  .kpi-lbl{font-size:12px;margin-top:6px;}
+  .kpi-trend{font-size:12px;}
+  .an-tab-bar{padding:0 12px;}
+  .an-tab{padding:12px 18px;font-size:14px;}
+  .sc{margin:0 24px 16px;padding:18px;}
+  .sc-title{font-size:14px;margin-bottom:16px;}
+  .oee-row{gap:12px;min-height:48px;}
+  .oee-lbl{font-size:13px;width:110px;}
+  .oee-track{height:12px;}
+  .oee-pct{font-size:13px;width:44px;}
+  .shift-card{margin:0 24px 16px;padding:18px;}
+  .shift-val{font-size:26px;}
+  .shift-mlbl{font-size:11px;}
+  .chart-card{margin:0 24px 16px;padding:18px;}
+  .chart-title{font-size:14px;margin-bottom:12px;}
+  .alert-card{margin:0 24px 12px;padding:14px 18px;gap:14px;}
+  .alert-title{font-size:14px;}
+  .alert-sub{font-size:13px;}
+  .opl-head,.opl-row{grid-template-columns:1fr 64px 80px 100px;padding:10px 20px;gap:10px;}
+  .cs-head,.cs-row{grid-template-columns:1fr 56px 56px 1fr;padding:10px 20px;gap:10px;}
+
+  /* Drill-down */
+  .dd-section{margin:18px 24px 0;}
+  .dd-section-title{font-size:13px;margin-bottom:12px;}
+  .dd-stat-row{grid-template-columns:repeat(4,1fr);gap:12px;}
+  .dd-stat{padding:16px 12px;}
+  .dd-stat-val{font-size:26px;}
+  .dd-stat-lbl{font-size:12px;}
+  .factor-row{gap:12px;}
+  .factor-card{padding:18px 14px;min-height:96px;}
+  .factor-val{font-size:26px;}
+  .factor-lbl{font-size:12px;}
+  .dt-item{padding:14px 16px;margin-bottom:10px;gap:12px;}
+  .dt-type{font-size:14px;}
+  .dt-meta{font-size:13px;}
+  .od-row{padding:14px 16px;margin-bottom:10px;}
+  .od-id{font-size:14px;}
+  .od-grid{grid-template-columns:repeat(4,1fr);gap:10px;}
+  .nc-row{padding:14px 16px;margin-bottom:10px;}
+  .nc-title{font-size:14px;}
+  .nc-meta{font-size:13px;}
+  .cp-row{padding:18px;margin-bottom:12px;}
+  .cp-grid{grid-template-columns:repeat(4,1fr);gap:12px;}
+  .cp-id{font-size:14px;}
+  .perf-row{padding:14px 16px;margin-bottom:10px;}
+  .perf-id{font-size:14px;}
+  .perf-bars{grid-template-columns:90px 1fr;gap:8px;}
+
+  /* Settings */
+  .stg-section{padding:14px 24px;}
+  .stg-section-title{font-size:14px;}
+  .stg-field{padding:10px 24px;}
+  .stg-field label{font-size:12px;}
+  .stg-field input{font-size:14px;padding:11px 14px;}
+  .stg-guide{margin:12px 24px;padding:16px;}
+  .stg-step{padding:8px 10px;font-size:13px;}
+  .stg-scope-list{padding:0 24px 8px;}
+  .stg-scope-tag{font-size:12px;}
+  .stg-scope-desc{font-size:13px;}
+  .stg-btn-row{padding:8px 24px 18px;}
+  .stg-btn-row .btn{font-size:14px;padding:14px 12px;}
+
+  /* Toast */
+  .toast{font-size:14px;padding:11px 24px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════════════════════════════════════════
+     HOME SCREEN
+══════════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="shell">
+    <svg class="shell-logo" viewBox="0 0 34 34"><rect width="34" height="34" rx="7" fill="white"/><text x="4" y="24" font-family="Arial Black,sans-serif" font-weight="900" font-size="13.5" fill="#0070F2">SAP</text></svg>
+    <div class="shell-titles">
+      <div class="shell-title">Digital Manufacturing</div>
+      <span class="shell-sub">Plant 1710 &mdash; Hamburg</span>
+    </div>
+    <div class="shell-actions">
+      <button class="shell-icon" onclick="toast('No new alerts','t-dark')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="shell-icon" id="settingsBtn" onclick="navigate('screen-settings')" aria-label="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="home-banner">
+    <div class="home-banner-row">
+      <div>
+        <div class="hb-plant">Plant 1710 &mdash; Hamburg</div>
+        <div class="hb-shift">&#9726; Morning Shift &nbsp;|&nbsp; 06:00 &ndash; 14:00</div>
+      </div>
+      <div>
+        <div class="hb-date" id="homeDate"></div>
+        <div class="hb-time" id="homeTime">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="ks" onclick="showDrilldown('home-orders','screen-home')"><div class="ks-val blue">5</div><div class="ks-lbl">Orders</div><div class="ks-arr">&#9660;</div></div>
+    <div class="ks" onclick="showDrilldown('home-active','screen-home')"><div class="ks-val orange">2</div><div class="ks-lbl">Active</div><div class="ks-arr">&#9660;</div></div>
+    <div class="ks" onclick="showDrilldown('oee','screen-home')"><div class="ks-val green">72.4%</div><div class="ks-lbl">OEE</div><div class="ks-arr">&#9660;</div></div>
+    <div class="ks" onclick="showDrilldown('overdue','screen-home')"><div class="ks-val red">1</div><div class="ks-lbl">Overdue</div><div class="ks-arr">&#9660;</div></div>
+  </div>
+
+  <div class="home-apps">
+    <div class="home-apps-lbl">Applications</div>
+    <div class="tiles">
+
+      <div class="tile" onclick="navigate('screen-op1')">
+        <div class="tile-icon op">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+        </div>
+        <div class="tile-body">
+          <div class="tile-name">Production Operator</div>
+          <div class="tile-desc">Manage shop floor orders, work instructions, component consumption and activity confirmations in real time.</div>
+          <div class="tile-tags">
+            <span class="tag tag-b">Orders</span>
+            <span class="tag tag-b">Work Instructions</span>
+            <span class="tag tag-b">Sign Off</span>
+          </div>
+        </div>
+        <div class="tile-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+
+      <div class="tile" onclick="navigate('screen-analytics');initAnalytics();">
+        <div class="tile-icon an">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="tile-body">
+          <div class="tile-name">Manufacturing Analytics</div>
+          <div class="tile-desc">OEE, First Pass Yield, schedule adherence, scrap, throughput and component consumption &mdash; all from live shift data.</div>
+          <div class="tile-tags">
+            <span class="tag tag-g">OEE</span>
+            <span class="tag tag-g">FPY</span>
+            <span class="tag tag-g">Throughput</span>
+            <span class="tag tag-o">Live</span>
+          </div>
+        </div>
+        <div class="tile-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+
+    </div>
+  </div>
+  <div class="home-footer">SAP Digital Manufacturing &nbsp;&middot;&nbsp; Plant 1710 &nbsp;&middot;&nbsp; v2.0</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     OPERATOR – ORDER LIST
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-op1">
+  <div class="shell">
+    <button class="shell-back" onclick="navigate('screen-home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="shell-titles">
+      <div class="shell-title">Production Operator</div>
+      <span class="shell-sub">Order Queue</span>
+    </div>
+    <div class="shell-actions">
+      <button class="shell-icon" onclick="toast('Queue refreshed','t-success')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg></button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="flt"><label>Work Center</label>
+      <select id="wcSel" onchange="renderOrders()">
+        <option>WC-ASSEMBLY-01</option><option>WC-MACHINING-02</option><option>WC-QUALITY-03</option>
+      </select>
+    </div>
+    <div class="flt"><label>Resource</label>
+      <select id="resSel" onchange="renderOrders()">
+        <option value="">All Resources</option><option>RES-001</option><option>RES-002</option><option>RES-003</option>
+      </select>
+    </div>
+  </div>
+  <div class="sec-hdr"><span class="sec-title">Production Orders</span><span class="sec-badge" id="orderCount">5</span></div>
+  <div class="order-list" id="orderList"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     OPERATOR – ORDER DETAIL
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-op2">
+  <div class="shell">
+    <button class="shell-back" onclick="navigate('screen-op1')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="shell-titles">
+      <div class="shell-title" id="s2Title">Operations</div>
+      <span class="shell-sub" id="s2Sub"></span>
+    </div>
+  </div>
+  <div class="order-banner">
+    <div class="ob-row">
+      <span class="ob-id" id="s2Id"></span>
+      <span class="chip" id="s2WC"></span>
+      <span class="chip" id="s2Res"></span>
+    </div>
+    <div class="ob-stats">
+      <div class="stat"><span class="stat-lbl">Material</span><span class="stat-val" id="s2Mat"></span></div>
+      <div class="stat"><span class="stat-lbl">Qty Ordered</span><span class="stat-val" id="s2Qty"></span></div>
+      <div class="stat"><span class="stat-lbl">Due Date</span><span class="stat-val" id="s2Due"></span></div>
+      <div class="stat"><span class="stat-lbl">Progress</span><span class="stat-val" id="s2Prog"></span></div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('wi',this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+      Work Instructions
+    </div>
+    <div class="tab" onclick="switchTab('comp',this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg>
+      Components <span class="tab-badge">4</span>
+    </div>
+    <div class="tab" onclick="switchTab('act',this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Activities
+    </div>
+  </div>
+  <div class="tab-content">
+    <div class="tab-panel active" id="panel-wi"><div id="wiList"></div></div>
+    <div class="tab-panel" id="panel-comp">
+      <div class="comp-table">
+        <div class="tbl-head"><span>Component</span><span>Req.</span><span>Issued</span><span>Action</span></div>
+        <div id="compList"></div>
+      </div>
+      <div class="hint">Tap Issue to record component consumption against this SFC.</div>
+    </div>
+    <div class="tab-panel" id="panel-act">
+      <div id="actList"></div>
+      <div class="hint">Enter actual values and tap Confirm Activities to post the confirmation.</div>
+    </div>
+  </div>
+  <div class="action-footer">
+    <button class="btn btn-ghost" onclick="doConfirm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Confirm</button>
+    <button class="btn btn-ghost" onclick="doSignOff()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Sign Off</button>
+    <button class="btn btn-success" onclick="doComplete()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Complete</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     ANALYTICS
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-analytics">
+  <div class="shell">
+    <button class="shell-back" onclick="navigate('screen-home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="shell-titles">
+      <div class="shell-title">Manufacturing Analytics</div>
+      <span class="shell-sub">Plant 1710 &nbsp;&middot;&nbsp; Morning Shift</span>
+    </div>
+    <div class="shell-actions">
+      <button class="shell-icon" onclick="toast('Data refreshed','t-success')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg></button>
+    </div>
+  </div>
+
+  <div class="an-tab-bar">
+    <div class="an-tab active" onclick="switchAnTab('overview',this)">Overview</div>
+    <div class="an-tab" onclick="switchAnTab('production',this)">Production</div>
+    <div class="an-tab" onclick="switchAnTab('quality',this)">Quality</div>
+    <div class="an-tab" onclick="switchAnTab('components',this)">Components</div>
+  </div>
+
+  <!-- ── Overview ── -->
+  <div class="an-panel active" id="an-overview">
+    <div class="kpi-grid">
+      <div class="kpi-card tappable" onclick="showDrilldown('oee')"><div class="kpi-val info">72.4<span style="font-size:16px">%</span></div><div class="kpi-lbl">OEE</div><div class="kpi-trend dn">&#9660; 1.2% vs yesterday</div></div>
+      <div class="kpi-card tappable" onclick="showDrilldown('fpy')"><div class="kpi-val good">94.2<span style="font-size:16px">%</span></div><div class="kpi-lbl">First Pass Yield</div><div class="kpi-trend up">&#9650; 0.8% vs yesterday</div></div>
+      <div class="kpi-card tappable" onclick="showDrilldown('schedule')"><div class="kpi-val warn">80<span style="font-size:16px">%</span></div><div class="kpi-lbl">Schedule Adherence</div><div class="kpi-trend neu">4 of 5 orders on time</div></div>
+      <div class="kpi-card tappable" onclick="showDrilldown('scrap')"><div class="kpi-val err">2.1<span style="font-size:16px">%</span></div><div class="kpi-lbl">Scrap Rate</div><div class="kpi-trend dn">&#9650; 0.3% vs yesterday</div></div>
+    </div>
+
+    <div class="sc">
+      <div class="sc-title">OEE Breakdown</div>
+      <div class="oee-row tappable" onclick="showDrilldown('availability')"><div class="oee-lbl">Availability</div><div class="oee-track"><div class="oee-fill" style="width:88.2%;background:var(--brand)"></div></div><div class="oee-pct">88.2%</div></div>
+      <div class="oee-row tappable" onclick="showDrilldown('performance')"><div class="oee-lbl">Performance</div><div class="oee-track"><div class="oee-fill" style="width:82.1%;background:#36B37E"></div></div><div class="oee-pct">82.1%</div></div>
+      <div class="oee-row tappable" onclick="showDrilldown('quality-oee')"><div class="oee-lbl">Quality</div><div class="oee-track"><div class="oee-fill" style="width:99.8%;background:#6554C0"></div></div><div class="oee-pct">99.8%</div></div>
+      <div class="divider"></div>
+      <div class="oee-row"><div class="oee-lbl" style="font-weight:700;color:var(--text)">OEE</div><div class="oee-track"><div class="oee-fill" style="width:72.4%;background:linear-gradient(90deg,var(--brand),#36B37E)"></div></div><div class="oee-pct" style="font-size:13px">72.4%</div></div>
+    </div>
+
+    <div class="shift-card">
+      <div class="shift-lbl">Morning Shift Performance &mdash; 15.05.2026</div>
+      <div class="shift-row">
+        <div class="shift-m"><div class="shift-val">47</div><div class="shift-mlbl">Units Produced</div></div>
+        <div class="shift-m"><div class="shift-val">56</div><div class="shift-mlbl">Shift Target</div></div>
+        <div class="shift-m"><div class="shift-val">83.9%</div><div class="shift-mlbl">Attainment</div></div>
+        <div class="shift-m"><div class="shift-val">42<span style="font-size:12px">min</span></div><div class="shift-mlbl">Avg Cycle Time</div></div>
+      </div>
+    </div>
+
+    <div class="alert-card red tappable" onclick="showDrilldown('overdue')">
+      <div class="alert-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div><div class="alert-title red">Overdue Order</div><div class="alert-sub">PO-2026-0115 (MAT-400089) was due 14.05.2026</div></div>
+    </div>
+    <div class="alert-card orange tappable" onclick="showDrilldown('comp-pending')">
+      <div class="alert-icon orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div><div class="alert-title orange">Components Pending Issue</div><div class="alert-sub">ROH-002 (24 EA) and ROH-004 (8 EA) not yet issued</div></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ── Production ── -->
+  <div class="an-panel" id="an-production">
+    <div style="height:12px"></div>
+    <div class="chart-card">
+      <div class="chart-title">Hourly Throughput &mdash; Morning Shift (Units)</div>
+      <div class="chart-wrap" style="height:190px"><canvas id="chartThroughput"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#0070F2"></div>Actual</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#C5C5C5"></div>Planned</div>
+      </div>
+    </div>
+    <div class="sc" style="padding:0">
+      <div class="sc-title" style="padding:14px 14px 10px">Order Progress vs Plan</div>
+      <div class="opl-head"><span>Order / Material</span><span>Qty</span><span>Progress</span><span>Status</span></div>
+      <div id="anlOrderList"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Actual vs Planned Qty by Order</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartActVsPlan"></canvas></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ── Quality ── -->
+  <div class="an-panel" id="an-quality">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val good">44</div><div class="kpi-lbl">Good Units</div><div class="kpi-trend neu">of 47 produced</div></div>
+      <div class="kpi-card"><div class="kpi-val err">3</div><div class="kpi-lbl">Scrap Units</div><div class="kpi-trend dn">Rate: 6.4%</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">First Pass Yield vs Scrap &mdash; Shift Total</div>
+      <div class="chart-wrap" style="height:195px"><canvas id="chartFPY"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Scrap by Order (Units)</div>
+      <div class="chart-wrap" style="height:170px"><canvas id="chartScrap"></canvas></div>
+    </div>
+    <div class="alert-card red tappable" style="margin-top:2px" onclick="showDrilldown('nc-detail')">
+      <div class="alert-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+      <div><div class="alert-title red">2 Open Non-Conformances</div><div class="alert-sub">NC-2026-041: Surface defect &nbsp;|&nbsp; NC-2026-042: Dimension OOT</div></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ── Components ── -->
+  <div class="an-panel" id="an-components">
+    <div style="height:12px"></div>
+    <div class="chart-card">
+      <div class="chart-title">Component Consumption &mdash; Issued vs Required</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartComponents"></canvas></div>
+    </div>
+    <div class="sc" style="padding:0">
+      <div class="sc-title" style="padding:14px 14px 10px">BOM Consumption Summary</div>
+      <div class="cs-head"><span>Component</span><span>Req.</span><span>Issued</span><span>Fill Rate</span></div>
+      <div id="anlCompList"></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+</div><!-- end analytics screen -->
+
+</div><!-- end app -->
+
+<!-- ═══════════════════════════════════════
+     DRILL-DOWN SCREEN
+════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-drilldown">
+  <div class="shell">
+    <button class="dd-back-btn" id="dd-back-btn" onclick="closeDrilldown()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="shell-titles">
+      <div class="shell-title" id="dd-title">Analysis</div>
+      <div class="shell-sub" id="dd-sub">Plant 1710 &mdash; Morning Shift</div>
+    </div>
+    <div class="shell-actions">
+      <div class="dd-badge" id="dd-badge"></div>
+    </div>
+  </div>
+  <div id="dd-content" style="padding:8px 0 64px;"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SETTINGS SCREEN
+═══════════════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-settings">
+  <div class="shell">
+    <button class="shell-back" onclick="navigate('screen-home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="shell-titles">
+      <div class="shell-title">Settings</div>
+      <span class="shell-sub">SAP Digital Manufacturing Connection</span>
+    </div>
+    <div class="shell-actions">
+      <div id="stg-conn-badge" class="stg-badge stg-badge-off">Not configured</div>
+    </div>
+  </div>
+
+  <div style="padding:0 0 60px;">
+
+    <!-- ── HOW TO CONNECT GUIDE ── -->
+    <div class="stg-section">
+      <div class="stg-section-hd" onclick="toggleGuide()">
+        <div class="stg-section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          How to Connect
+        </div>
+        <svg id="guide-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div id="guide-body" class="stg-guide-body">
+        <div class="stg-note">
+          This app connects to SAP Digital Manufacturing via the <strong>SAP DM Public API</strong> using OAuth&nbsp;2.0 Client Credentials. You need an SAP BTP subaccount with an active SAP Digital Manufacturing subscription.
+        </div>
+
+        <div class="stg-step">
+          <div class="stg-step-num">1</div>
+          <div class="stg-step-body">
+            <div class="stg-step-title">Open SAP BTP Cockpit</div>
+            <div class="stg-step-desc">Navigate to your BTP subaccount → <strong>Services → Instances and Subscriptions</strong>. Find your <em>SAP Digital Manufacturing</em> service instance.</div>
+          </div>
+        </div>
+
+        <div class="stg-step">
+          <div class="stg-step-num">2</div>
+          <div class="stg-step-body">
+            <div class="stg-step-title">Create or open a Service Key</div>
+            <div class="stg-step-desc">Select the instance → <strong>Service Keys</strong> → <strong>Create</strong>. Use plan <em>ClientCredentials</em>. Download or copy the generated JSON.</div>
+          </div>
+        </div>
+
+        <div class="stg-step">
+          <div class="stg-step-num">3</div>
+          <div class="stg-step-body">
+            <div class="stg-step-title">Locate your credentials in the service key</div>
+            <div class="stg-step-desc">The JSON contains the values you need:</div>
+            <div class="stg-code-block">
+              <div class="stg-code-row"><span class="stg-code-key">"url"</span><span class="stg-code-arrow">→</span><span class="stg-code-val">Base API URL</span></div>
+              <div class="stg-code-row"><span class="stg-code-key">"uaa"."url"</span><span class="stg-code-arrow">→</span><span class="stg-code-val">Token URL</span></div>
+              <div class="stg-code-row"><span class="stg-code-key">"uaa"."clientid"</span><span class="stg-code-arrow">→</span><span class="stg-code-val">Client ID</span></div>
+              <div class="stg-code-row"><span class="stg-code-key">"uaa"."clientsecret"</span><span class="stg-code-arrow">→</span><span class="stg-code-val">Client Secret</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stg-step">
+          <div class="stg-step-num">4</div>
+          <div class="stg-step-body">
+            <div class="stg-step-title">Find your Plant ID</div>
+            <div class="stg-step-desc">In SAP DM, go to <strong>Manage Plants</strong> (Administration tile). The Plant ID is shown in the plant list — e.g. <em>1710</em>.</div>
+          </div>
+        </div>
+
+        <div class="stg-step">
+          <div class="stg-step-num">5</div>
+          <div class="stg-step-body">
+            <div class="stg-step-title">Enter credentials below and tap Save</div>
+            <div class="stg-step-desc">Paste each value into the corresponding field below. Then tap <strong>Test Connection</strong> to verify the OAuth&nbsp;2.0 token endpoint responds correctly.</div>
+          </div>
+        </div>
+
+        <div class="stg-note stg-note-warn">
+          <strong>CORS notice:</strong> Direct API calls from a browser to the SAP DM API require CORS to be allowed, or a proxy/BTP Destination must be configured. For production deployments, host this PWA on SAP BTP as an HTML5 application and route calls through a BTP Destination.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONNECTION CONFIGURATION ── -->
+    <div class="stg-section" style="margin-top:12px;">
+      <div class="stg-section-title" style="cursor:default;pointer-events:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Connection Configuration
+      </div>
+
+      <div class="stg-field">
+        <label class="stg-label" for="cfg-base-url">Base API URL</label>
+        <input class="stg-input" id="cfg-base-url" type="url" placeholder="https://{tenant}.{region}.manufacturing.cloud.sap/api" autocomplete="off" autocapitalize="none" spellcheck="false"/>
+        <div class="stg-hint">Found in service key → <code>"url"</code></div>
+      </div>
+
+      <div class="stg-field">
+        <label class="stg-label" for="cfg-token-url">OAuth 2.0 Token URL</label>
+        <input class="stg-input" id="cfg-token-url" type="url" placeholder="https://{subdomain}.authentication.{region}.hana.ondemand.com/oauth/token" autocomplete="off" autocapitalize="none" spellcheck="false"/>
+        <div class="stg-hint">Found in service key → <code>"uaa"."url"</code> + <code>/oauth/token</code></div>
+      </div>
+
+      <div class="stg-field">
+        <label class="stg-label" for="cfg-client-id">Client ID</label>
+        <input class="stg-input" id="cfg-client-id" type="text" placeholder="sb-xxxxxxxx-xxxx-xxxx-xxxx!bXXXX" autocomplete="off" autocapitalize="none" spellcheck="false"/>
+        <div class="stg-hint">Found in service key → <code>"uaa"."clientid"</code></div>
+      </div>
+
+      <div class="stg-field">
+        <label class="stg-label" for="cfg-client-secret">
+          Client Secret
+          <button class="stg-eye" id="eyeBtn" onclick="toggleSecret()" aria-label="Show/hide secret">
+            <svg id="eye-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </label>
+        <input class="stg-input" id="cfg-client-secret" type="password" placeholder="••••••••••••••••" autocomplete="new-password" autocapitalize="none" spellcheck="false"/>
+        <div class="stg-hint">Found in service key → <code>"uaa"."clientsecret"</code></div>
+      </div>
+
+      <div class="stg-field">
+        <label class="stg-label" for="cfg-plant">Plant ID</label>
+        <input class="stg-input stg-input-sm" id="cfg-plant" type="text" placeholder="e.g. 1710" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"/>
+        <div class="stg-hint">Visible in SAP DM → Administration → Manage Plants</div>
+      </div>
+
+      <div class="stg-btn-row">
+        <button class="btn btn-secondary" onclick="testConnection()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Test Connection
+        </button>
+        <button class="btn btn-primary" onclick="saveSettings()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save
+        </button>
+      </div>
+    </div>
+
+    <!-- ── API SCOPE REFERENCE ── -->
+    <div class="stg-section" style="margin-top:12px;">
+      <div class="stg-section-title" style="cursor:default;pointer-events:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Required API Scopes
+      </div>
+      <div class="stg-scope-list">
+        <div class="stg-scope-row"><span class="stg-scope-tag">sfc</span><span class="stg-scope-desc">Read and manage Shop Floor Control objects</span></div>
+        <div class="stg-scope-row"><span class="stg-scope-tag">workcenter</span><span class="stg-scope-desc">Read Work Center and Resource data</span></div>
+        <div class="stg-scope-row"><span class="stg-scope-tag">document</span><span class="stg-scope-desc">Retrieve Work Instructions</span></div>
+        <div class="stg-scope-row"><span class="stg-scope-tag">assembledcomponents</span><span class="stg-scope-desc">Issue and track BOM components</span></div>
+        <div class="stg-scope-row"><span class="stg-scope-tag">activityconfirmation</span><span class="stg-scope-desc">Post labour and machine time confirmations</span></div>
+        <div class="stg-scope-row"><span class="stg-scope-tag">nonconformance</span><span class="stg-scope-desc">Log non-conformances and defects</span></div>
+      </div>
+      <div class="stg-note" style="margin-top:12px;">
+        Ensure the service instance role collection includes <strong>DM_OperatorDashboard</strong> and <strong>DM_AnalyticsViewer</strong>. Full API reference: <span style="color:var(--brand);font-weight:600;">api.sap.com/package/SAPDigitalManufacturing</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast t-dark" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   SHARED DATA
+═══════════════════════════════════════════════════════ */
+const ORDERS = [
+  { id:'PO-2026-0112', sfc:'SFC-0112-A', mat:'MAT-100023', matDesc:'Drive Shaft Assembly',
+    op:'Assembly Operation', opNo:'0010', status:'Released', qty:100, unit:'EA',
+    progress:0, wc:'WC-ASSEMBLY-01', res:'RES-001', due:'15.05.2026', overdue:false },
+  { id:'PO-2026-0113', sfc:'SFC-0113-A', mat:'MAT-200045', matDesc:'Gear Box Unit',
+    op:'Machining Operation', opNo:'0020', status:'In Progress', qty:50, unit:'EA',
+    progress:45, wc:'WC-ASSEMBLY-01', res:'RES-001', due:'16.05.2026', overdue:false },
+  { id:'PO-2026-0114', sfc:'SFC-0114-A', mat:'MAT-300067', matDesc:'Control Module PCB',
+    op:'Quality Inspection', opNo:'0030', status:'Released', qty:200, unit:'EA',
+    progress:0, wc:'WC-ASSEMBLY-01', res:'RES-002', due:'15.05.2026', overdue:false },
+  { id:'PO-2026-0115', sfc:'SFC-0115-A', mat:'MAT-400089', matDesc:'Hydraulic Pump',
+    op:'Final Assembly', opNo:'0040', status:'In Progress', qty:30, unit:'EA',
+    progress:80, wc:'WC-ASSEMBLY-01', res:'RES-003', due:'14.05.2026', overdue:true },
+  { id:'PO-2026-0116', sfc:'SFC-0116-A', mat:'MAT-100023', matDesc:'Drive Shaft Assembly',
+    op:'Packaging & Labeling', opNo:'0050', status:'Released', qty:75, unit:'EA',
+    progress:0, wc:'WC-ASSEMBLY-01', res:'RES-001', due:'17.05.2026', overdue:false }
+];
+
+const WI_STEPS = [
+  { n:1, title:'Prepare Workstation', desc:'Ensure workstation is clean and all tools are calibrated. Verify torque wrench calibration tag (last cal. date visible).' },
+  { n:2, title:'Retrieve & Verify Components', desc:'Scan and retrieve all components from the kitting trolley. Verify quantities match the BOM.' },
+  { n:3, title:'Mount Sub-Assembly', desc:'Position sub-assembly and secure with M8 bolts. Torque to 25 Nm ±2 Nm per spec REF-SPEC-001.' },
+  { n:4, title:'Electrical Connection', desc:'Connect wiring harness ensuring correct connector alignment. Verify secure click on all 4 connectors.' },
+  { n:5, title:'Functional Test', desc:'Run test program TEST-001 via control panel. All 12 test points must show GREEN status.' },
+  { n:6, title:'Final Quality Check', desc:'Perform visual inspection per checklist QC-100. Apply date stamp and operator ID before sign-off.' }
+];
+
+const COMPONENTS = [
+  { id:'ROH-001', desc:'Drive Shaft (M14)', req:5,  issued:5,  unit:'EA', batch:'BATCH-2024-A' },
+  { id:'ROH-002', desc:'M8 Bolt Set 25Nm', req:24, issued:0,  unit:'EA', batch:'' },
+  { id:'ROH-003', desc:'Wiring Harness WH-04', req:2, issued:2, unit:'EA', batch:'BATCH-2024-B' },
+  { id:'ROH-004', desc:'Sealing Ring 42mm', req:8,  issued:0,  unit:'EA', batch:'' }
+];
+
+const DD_DATA = {
+  downtime: [
+    { time:'07:45', resource:'RES-001', type:'Machine Fault',       code:'MF-001', dur:45, color:'fault',    impact:'Avail. -9.4%' },
+    { time:'10:15', resource:'RES-002', type:'Planned Maintenance',  code:'PM-002', dur:30, color:'maint',    impact:'Avail. -6.3%' },
+    { time:'12:40', resource:'RES-003', type:'Material Shortage',    code:'MS-003', dur:20, color:'material', impact:'Avail. -4.2%' }
+  ],
+  performance: [
+    { order:'PO-2026-0113', op:'Machining Operation', actual:3.2, planned:2.8, units:23, delta:+14.3 },
+    { order:'PO-2026-0115', op:'Final Assembly',      actual:1.8, planned:2.0, units:24, delta:-10.0 }
+  ],
+  nc_log: [
+    { order:'PO-2026-0112', type:'Rework', code:'SRF-002', desc:'Surface Defect — Coating peel on shaft end',      qty:3, mat:'ROH-003', time:'07:30', op:'Assembly Operation' },
+    { order:'PO-2026-0113', type:'Scrap',  code:'WLD-001', desc:'Weld Crack — HAZ failure exceeding 0.3mm depth',  qty:2, mat:'ROH-001', time:'09:45', op:'Machining Operation' },
+    { order:'PO-2026-0114', type:'Rework', code:'DIM-005', desc:'Dimension Out-of-Tolerance — bore dia +0.08mm',   qty:1, mat:'ROH-002', time:'13:10', op:'Quality Inspection' },
+    { order:'PO-2026-0115', type:'Scrap',  code:'DIM-005', desc:'Dimension Out-of-Tolerance — shaft length -1.2mm',qty:1, mat:'ROH-004', time:'11:20', op:'Final Assembly' }
+  ],
+  comp_pending: [
+    { id:'ROH-002', desc:'M8 Bolt Set 25Nm',   req:24, issued:0, unit:'EA', order:'PO-2026-0113', storage:'WH-A-03', batch:'Pending arrival', critical:true },
+    { id:'ROH-004', desc:'Sealing Ring 42mm',   req:8,  issued:0, unit:'EA', order:'PO-2026-0113', storage:'WH-B-07', batch:'Pending arrival', critical:false }
+  ]
+};
+
+const ACTIVITIES = [
+  { id:'ACT-001', name:'Setup Time',       type:'Labor',   unit:'MIN', val:'' },
+  { id:'ACT-002', name:'Machine Run Time', type:'Machine', unit:'MIN', val:'' },
+  { id:'ACT-003', name:'Labor Time',       type:'Labor',   unit:'MIN', val:'' },
+  { id:'ACT-004', name:'Yield Quantity',   type:'Output',  unit:'EA',  val:'' },
+  { id:'ACT-005', name:'Scrap Quantity',   type:'Scrap',   unit:'EA',  val:'0' }
+];
+let currentOrder = null;
+let wiState = WI_STEPS.map(s=>({...s, done:false}));
+let compState = COMPONENTS.map(c=>({...c}));
+let actState = ACTIVITIES.map(a=>({...a}));
+let chartsBuilt = false;
+var ddReturnScreen = 'screen-analytics';
+
+/* ── NAVIGATION ── */
+function navigate(to){
+  document.querySelectorAll('.screen').forEach(s=>{
+    const isTarget = s.id === to;
+    s.classList.remove(isTarget ? 'hidden' : 'active');
+    s.classList.add(isTarget ? 'active' : 'hidden');
+  });
+  if(to!=='screen-op2') document.querySelectorAll('.screen').forEach(s=>s.scrollTop=0);
+}
+
+/* ── LIVE CLOCK ── */
+function updateClock(){
+  const n=new Date();
+  const timeEl=document.getElementById('homeTime');
+  if(timeEl){timeEl.textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+  const dateEl=document.getElementById('homeDate');
+  if(dateEl){dateEl.textContent=n.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+}
+setInterval(updateClock,1000); updateClock();
+
+/* ── TOAST ── */
+function toast(msg, cls='t-dark'){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast '+cls+' show';
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+/* ── MODAL ── */
+function openModal(title, html){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+/* ── OPERATOR: RENDER ORDER LIST ── */
+function renderOrders(){
+  const list=document.getElementById('orderList');
+  list.innerHTML='';
+  const filtered=ORDERS.filter(o=>o.wc===document.getElementById('wcSel').value);
+  document.getElementById('orderCount').textContent=filtered.length;
+  filtered.forEach(o=>{
+    const inProg=o.status==='In Progress';
+    const badgeCls=inProg?'badge-p':'badge-r';
+    const dotCls=inProg?'dot-b':'dot-g';
+    const dotColor=o.overdue?'dot-o':dotCls;
+    const statusLabel=o.overdue?'Overdue':o.status;
+    const badgeClass=o.overdue?'badge-h':(inProg?'badge-p':'badge-r');
+    const produced=Math.round(o.qty*o.progress/100);
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`
+      <div class="card-head">
+        <div class="card-id">${o.id}</div>
+        <span class="badge ${badgeClass}"><span class="dot ${dotColor}"></span>${statusLabel}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-mat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 2 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><b>${o.mat}</b> &mdash; ${o.matDesc}</div>
+        <div class="card-op">${o.opNo} &nbsp;|&nbsp; ${o.op}</div>
+        <div class="card-meta">
+          <div class="meta">SFC: <b>${o.sfc}</b></div>
+          <div class="meta">Qty: <b>${produced}/${o.qty} ${o.unit}</b></div>
+          <div class="meta">Due: <b style="${o.overdue?'color:var(--error)':''}">${o.due}</b></div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="prog-track"><div class="prog-fill" style="width:${o.progress}%"></div></div>
+        <span class="prog-lbl">${o.progress}%</span>
+        <button class="btn btn-primary btn-sm" ${inProg?'disabled':''} onclick="startOrder('${o.id}')">
+          ${inProg?'In Progress':'&#9654; Start'}
+        </button>
+        <button class="btn btn-icon" onclick="openOrder('${o.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function startOrder(id){
+  const o=ORDERS.find(x=>x.id===id);
+  if(!o) return;
+  o.status='In Progress'; o.progress=5;
+  renderOrders();
+  toast(`Started ${id}`,'t-success');
+  setTimeout(()=>openOrder(id),400);
+}
+
+function openOrder(id){
+  const o=ORDERS.find(x=>x.id===id);
+  if(!o) return;
+  currentOrder=o;
+  document.getElementById('s2Title').textContent=o.id;
+  document.getElementById('s2Sub').textContent=o.op;
+  document.getElementById('s2Id').textContent=o.id;
+  document.getElementById('s2WC').textContent=o.wc;
+  document.getElementById('s2Res').textContent=o.res;
+  document.getElementById('s2Mat').textContent=o.mat;
+  document.getElementById('s2Qty').textContent=`${o.qty} ${o.unit}`;
+  document.getElementById('s2Due').textContent=o.due;
+  document.getElementById('s2Prog').textContent=`${o.progress}%`;
+  renderWI(); renderComp(); renderAct();
+  switchTab('wi', document.querySelector('#screen-op2 .tab'));
+  navigate('screen-op2');
+}
+
+/* ── TABS (Operator) ── */
+function switchTab(id, el){
+  document.querySelectorAll('#screen-op2 .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#screen-op2 .tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+/* ── WORK INSTRUCTIONS ── */
+function renderWI(){
+  const el=document.getElementById('wiList');
+  el.innerHTML=wiState.map((s,i)=>`
+    <div class="wi-step">
+      <div class="step-num ${s.done?'done':''}">${s.done?'&#10003;':s.n}</div>
+      <div class="step-body"><div class="step-title">${s.title}</div><div class="step-desc">${s.desc}</div></div>
+      <input type="checkbox" class="step-check" ${s.done?'checked':''} onchange="toggleWI(${i},this)"/>
+    </div>`).join('');
+}
+function toggleWI(i,cb){
+  wiState[i].done=cb.checked;
+  renderWI();
+  const done=wiState.filter(s=>s.done).length;
+  if(done===wiState.length) toast('All steps complete — ready to sign off','t-success');
+}
+
+/* ── COMPONENTS ── */
+function renderComp(){
+  const el=document.getElementById('compList');
+  el.innerHTML=compState.map((c,i)=>{
+    const ok=c.issued>=c.req;
+    return `<div class="tbl-row">
+      <div><div class="comp-id">${c.id}</div><div class="comp-desc">${c.desc}</div></div>
+      <div class="${ok?'qty-ok':'qty-miss'}">${c.req}</div>
+      <div class="${ok?'qty-ok':'qty-miss'}">${c.issued}</div>
+      <div>${ok
+        ?'<span style="font-size:11px;color:var(--success);font-weight:700">&#10003; Issued</span>'
+        :`<button class="btn btn-primary btn-sm" onclick="issueComp(${i})">Issue</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+function issueComp(i){
+  const c=compState[i];
+  openModal(`Issue: ${c.id}`,`
+    <div style="font-size:13px;color:var(--text2);margin-bottom:6px">${c.desc}</div>
+    <div style="font-size:12px;margin-bottom:4px">Required: <b>${c.req} ${c.unit}</b></div>
+    <div class="stepper">
+      <button onclick="adjIssue(${i},-1)">&#8722;</button>
+      <input type="number" id="issueQty" value="${c.req}" min="0" max="${c.req}"/>
+      <button onclick="adjIssue(${i},1)">&#43;</button>
+    </div>
+    <br/>
+    <button class="btn btn-success" style="width:100%" onclick="confirmIssue(${i})">&#10003; &nbsp;Confirm Issue</button>
+  `);
+}
+function adjIssue(i,d){
+  const inp=document.getElementById('issueQty');
+  inp.value=Math.max(0,Math.min(compState[i].req,parseInt(inp.value||0)+d));
+}
+function confirmIssue(i){
+  const qty=parseInt(document.getElementById('issueQty').value||0);
+  compState[i].issued=qty;
+  closeModal(); renderComp();
+  toast(`${compState[i].id} issued: ${qty} ${compState[i].unit}`,'t-success');
+}
+
+/* ── ACTIVITIES ── */
+function renderAct(){
+  const el=document.getElementById('actList');
+  el.innerHTML=actState.map((a,i)=>`
+    <div class="act-item">
+      <div class="act-head"><div class="act-name">${a.name}</div><span class="act-type">${a.type}</span></div>
+      <div class="act-row">
+        <input class="act-input" type="number" placeholder="Enter value" value="${a.val}" oninput="actState[${i}].val=this.value"/>
+        <span class="act-unit">${a.unit}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ── FOOTER ACTIONS ── */
+function doConfirm(){
+  const filled=actState.filter(a=>a.val!=='').length;
+  if(filled===0){ toast('Enter at least one activity value','t-warn'); return; }
+  toast(`${filled} activities confirmed`,'t-success');
+}
+function doSignOff(){
+  const done=wiState.filter(s=>s.done).length;
+  if(done<wiState.length){ toast(`Complete all ${wiState.length} work instruction steps first`,'t-warn'); return; }
+  toast(`${currentOrder.id} signed off`,'t-success');
+  setTimeout(()=>{ navigate('screen-op1'); renderOrders(); },600);
+}
+function doComplete(){
+  openModal('Complete Order',`
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px">
+      Confirm completion of <b>${currentOrder.id}</b><br/>
+      <b>${currentOrder.mat}</b> &mdash; ${currentOrder.op}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-success" style="width:100%" onclick="confirmComplete()">&#10003; &nbsp;Confirm Complete</button>
+      <button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function confirmComplete(){
+  const o=ORDERS.find(x=>x.id===currentOrder.id);
+  if(o){ o.status='Completed'; o.progress=100; }
+  closeModal();
+  toast(`${currentOrder.id} completed`,'t-success');
+  setTimeout(()=>{ navigate('screen-op1'); renderOrders(); },600);
+}
+
+/* ── ANALYTICS: TAB SWITCH ── */
+function switchAnTab(id, el){
+  document.querySelectorAll('.an-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.an-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('an-'+id).classList.add('active');
+}
+
+/* ── ANALYTICS: INIT CHARTS ── */
+function initAnalytics(){
+  if(chartsBuilt) return;
+  chartsBuilt=true;
+  setTimeout(buildCharts, 120);
+}
+
+function buildCharts(){
+  if(typeof Chart === 'undefined') return;
+  const defaults={
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#556B82'}},
+            y:{grid:{color:'#EDEDED'},ticks:{font:{size:10},color:'#556B82'}}}
+  };
+
+  /* 1. Hourly Throughput (line) */
+  new Chart(document.getElementById('chartThroughput'),{
+    type:'line',
+    data:{
+      labels:['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00'],
+      datasets:[
+        {label:'Actual',data:[4,7,6,8,5,7,6,4],
+          borderColor:'#0070F2',backgroundColor:'rgba(0,112,242,.12)',
+          fill:true,tension:.35,pointRadius:3,pointBackgroundColor:'#0070F2',borderWidth:2},
+        {label:'Planned',data:[7,7,7,7,7,7,7,7],
+          borderColor:'#C5C5C5',borderDash:[4,3],fill:false,
+          tension:0,pointRadius:0,borderWidth:1.5}
+      ]
+    },
+    options:{...defaults,plugins:{legend:{display:false}}}
+  });
+
+  /* 2. Actual vs Planned bar */
+  const actualQtys=ORDERS.map(o=>Math.round(o.qty*o.progress/100));
+  const labels=ORDERS.map(o=>o.id.replace('PO-2026-','PO-'));
+  new Chart(document.getElementById('chartActVsPlan'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'Actual',data:actualQtys,backgroundColor:'#0070F2',borderRadius:4,barPercentage:.45},
+        {label:'Planned',data:ORDERS.map(o=>o.qty),backgroundColor:'#EDEDED',borderRadius:4,barPercentage:.45}
+      ]
+    },
+    options:{
+      ...defaults,
+      plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10},color:'#556B82',boxWidth:10}}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:9},color:'#556B82'}},
+        y:{grid:{color:'#EDEDED'},ticks:{font:{size:10},color:'#556B82'}}
+      }
+    }
+  });
+
+  /* 3. FPY Doughnut */
+  new Chart(document.getElementById('chartFPY'),{
+    type:'doughnut',
+    data:{
+      labels:['Good Units (94.2%)','Rework (3.6%)','Scrap (2.2%)'],
+      datasets:[{
+        data:[44,2,1],
+        backgroundColor:['#256F3A','#E76500','#AA0808'],
+        borderWidth:0,hoverOffset:4
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},color:'#1D2D3E',boxWidth:12,padding:10}}},
+      cutout:'62%'
+    }
+  });
+
+  /* 4. Scrap by order */
+  new Chart(document.getElementById('chartScrap'),{
+    type:'bar',
+    data:{
+      labels:ORDERS.map(o=>o.id.replace('PO-2026-','')),
+      datasets:[{
+        label:'Scrap (EA)',
+        data:[0,2,0,1,0],
+        backgroundColor:['#EDEDED','#AA0808','#EDEDED','#E76500','#EDEDED'],
+        borderRadius:4,barPercentage:.5
+      }]
+    },
+    options:{
+      ...defaults,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10},color:'#556B82'}},
+        y:{grid:{color:'#EDEDED'},ticks:{font:{size:10},color:'#556B82'},min:0,max:4,stepSize:1}
+      }
+    }
+  });
+
+  /* 5. Component bar */
+  new Chart(document.getElementById('chartComponents'),{
+    type:'bar',
+    data:{
+      labels:COMPONENTS.map(c=>c.id),
+      datasets:[
+        {label:'Issued',data:COMPONENTS.map(c=>c.issued),backgroundColor:'#0070F2',borderRadius:4,barPercentage:.45},
+        {label:'Required',data:COMPONENTS.map(c=>c.req),backgroundColor:'#EDEDED',borderRadius:4,barPercentage:.45}
+      ]
+    },
+    options:{
+      ...defaults,
+      plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10},color:'#556B82',boxWidth:10}}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10},color:'#556B82'}},
+        y:{grid:{color:'#EDEDED'},ticks:{font:{size:10},color:'#556B82'}}
+      }
+    }
+  });
+
+  /* Render order progress list */
+  const anlOL=document.getElementById('anlOrderList');
+  if(anlOL) anlOL.innerHTML=ORDERS.map(o=>{
+    const pct=o.progress;
+    const color=o.overdue?'var(--error)':pct===100?'var(--success)':'var(--brand)';
+    const produced=Math.round(o.qty*o.progress/100);
+    const statusBadge=o.overdue?'<span style="font-size:10px;padding:2px 6px;background:var(--error-bg);color:var(--error);border-radius:4px;font-weight:700">Overdue</span>':
+      o.status==='In Progress'?'<span style="font-size:10px;padding:2px 6px;background:var(--brand-lt);color:var(--brand);border-radius:4px;font-weight:700">Active</span>':
+      '<span style="font-size:10px;padding:2px 6px;background:var(--success-bg);color:var(--success);border-radius:4px;font-weight:700">Released</span>';
+    return `<div class="opl-row">
+      <div><div class="opl-id">${o.id}</div><div class="opl-mat">${o.mat}</div></div>
+      <div class="opl-qty">${produced}/${o.qty}</div>
+      <div><div style="font-size:12px;font-weight:700;color:${color}">${pct}%</div>
+        <div class="opl-bar-wrap"><div class="opl-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+      <div>${statusBadge}</div>
+    </div>`;
+  }).join('');
+
+  /* Render component consumption table */
+  const anlCL=document.getElementById('anlCompList');
+  if(anlCL) anlCL.innerHTML=COMPONENTS.map(c=>{
+    const pct=c.req>0?Math.round(c.issued/c.req*100):0;
+    const color=pct===100?'var(--success)':pct>0?'var(--warn)':'var(--error)';
+    return `<div class="cs-row">
+      <div><div class="cs-id">${c.id}</div><div class="cs-desc">${c.desc}</div></div>
+      <div style="font-size:12px;font-weight:700">${c.req}</div>
+      <div style="font-size:12px;font-weight:700;color:${color}">${c.issued}</div>
+      <div><div style="font-size:11px;font-weight:700;color:${color}">${pct}%</div>
+        <div class="cs-bar-wrap"><div class="cs-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── SAP DM API INTEGRATION LAYER ── */
+const DM_API = {
+  /* Configure these values from your SAP BTP service binding */
+  baseUrl: 'https://{tenant}.{region}.manufacturing.cloud.sap/api',
+  tokenUrl: 'https://{subdomain}.authentication.{region}.hana.ondemand.com/oauth/token',
+
+  /* 1. Get OAuth2 Bearer Token (Client Credentials flow) */
+  async getToken(clientId, clientSecret){
+    const resp = await fetch(this.tokenUrl, {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:`grant_type=client_credentials&client_id=${clientId}&client_secret=${clientSecret}`
+    });
+    const data = await resp.json();
+    return data.access_token;
+  },
+
+  /* 2. Get Work Centers */
+  async getWorkCenters(token, plant){
+    return fetch(`${this.baseUrl}/workcenters/v1/workcenters?plant=${plant}`,
+      {headers:{Authorization:`Bearer ${token}`}}).then(r=>r.json());
+  },
+
+  /* 3. Get Resources for a Work Center */
+  async getResources(token, plant, wc){
+    return fetch(`${this.baseUrl}/resource/v1/resources?plant=${plant}&workcenter=${wc}`,
+      {headers:{Authorization:`Bearer ${token}`}}).then(r=>r.json());
+  },
+
+  /* 4. Get SFC Queue (order list) */
+  async getSFCQueue(token, plant, wc){
+    return fetch(`${this.baseUrl}/sfc/v1/sfcs?plant=${plant}&workcenter=${wc}&status=IN_QUEUE,ACTIVE`,
+      {headers:{Authorization:`Bearer ${token}`}}).then(r=>r.json());
+  },
+
+  /* 5. Start SFC at Operation */
+  async startSFC(token, plant, sfc, operation, resource){
+    return fetch(`${this.baseUrl}/sfc/v1/sfcs/start`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body: JSON.stringify({plant, sfc, operation, resource})
+    }).then(r=>r.json());
+  },
+
+  /* 6. Get Work Instructions */
+  async getWorkInstructions(token, plant, sfc, operation){
+    return fetch(`${this.baseUrl}/document/v1/workInstructions?plant=${plant}&sfc=${sfc}&operation=${operation}`,
+      {headers:{Authorization:`Bearer ${token}`}}).then(r=>r.json());
+  },
+
+  /* 7. Issue Component (BOM Consumption) */
+  async issueComponent(token, plant, sfc, component, qty, uom){
+    return fetch(`${this.baseUrl}/assembledcomponents/v1/sfcs/${sfc}/components`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body: JSON.stringify({plant, component, qty, uom})
+    }).then(r=>r.json());
+  },
+
+  /* 8. Confirm Activities (Labour / Machine time) */
+  async confirmActivities(token, plant, sfc, operation, activities){
+    return fetch(`${this.baseUrl}/activityconfirmation/v1/activityConfirmations`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body: JSON.stringify({plant, sfc, operation, activities})
+    }).then(r=>r.json());
+  },
+
+  /* 9. Sign Off SFC */
+  async signoffSFC(token, plant, sfc, operation){
+    return fetch(`${this.baseUrl}/sfc/v1/sfcs/signoff`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body: JSON.stringify({plant, sfc, operation})
+    }).then(r=>r.json());
+  },
+
+  /* 10. Complete SFC */
+  async completeSFC(token, plant, sfc, operation, qty, scrapQty){
+    return fetch(`${this.baseUrl}/sfc/v1/sfcs/complete`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body: JSON.stringify({plant, sfc, operation, qty, scrapQty})
+    }).then(r=>r.json());
+  },
+
+  /* 11. Log Non-Conformance */
+  async logNC(token, plant, sfc, defectCode, qty, comments){
+    return fetch(`${this.baseUrl}/nonconformance/v1/nonConformances`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body: JSON.stringify({plant, sfc, defectCode, qty, comments})
+    }).then(r=>r.json());
+  }
+};
+
+/* ── INIT ── */
+renderOrders();
+
+/* PWA service worker */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+
+
+/* ─── NAVIGATION ─── */
+function showDrilldown(type, from) {
+  try {
+    ddReturnScreen = from || 'screen-analytics';
+    const cfg = getDDConfig(type);
+    document.getElementById('dd-title').textContent  = cfg.title;
+    document.getElementById('dd-sub').textContent    = cfg.sub || 'Plant 1710 \u2014 Morning Shift \u2014 15.05.2026';
+    document.getElementById('dd-badge').textContent  = cfg.badge || '';
+    document.getElementById('dd-content').innerHTML  = cfg.html;
+    navigate('screen-drilldown');
+  } catch(e) {
+    toast('Error: ' + e.message, 't-error');
+  }
+}
+
+function closeDrilldown() {
+  navigate(ddReturnScreen);
+}
+
+/* ─── CONTENT BUILDER DISPATCHER ─── */
+function getDDConfig(type) {
+  switch(type) {
+    case 'home-orders':  return buildHomeOrders();
+    case 'home-active':  return buildHomeActive();
+    case 'oee':          return buildOEE();
+    case 'availability': return buildAvailability();
+    case 'performance':  return buildPerformance();
+    case 'quality-oee':  return buildQualityOEE();
+    case 'fpy':          return buildFPY();
+    case 'schedule':     return buildSchedule();
+    case 'scrap':        return buildScrap();
+    case 'overdue':      return buildOverdue();
+    case 'comp-pending': return buildCompPending();
+    case 'nc-detail':    return buildNCDetail();
+    default:             return { title:'Details', badge:'', html:'<p style="padding:20px">No data.</p>' };
+  }
+}
+
+/* ─────────────────────────────────────
+   OEE  72.4%
+───────────────────────────────────── */
+function buildOEE() {
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Composite OEE</div>
+    <div class="factor-row">
+      <div class="factor-card tappable" onclick="showDrilldown('availability')">
+        <div class="factor-val" style="color:var(--brand)">88.2%</div>
+        <div class="factor-lbl">Availability</div>
+        <div class="factor-impact" style="background:var(--info-bg);color:var(--brand)">95 min lost</div>
+      </div>
+      <div class="factor-card tappable" onclick="showDrilldown('performance')">
+        <div class="factor-val" style="color:#36B37E">82.1%</div>
+        <div class="factor-lbl">Performance</div>
+        <div class="factor-impact" style="background:#EEF8F2;color:#36B37E">+14% cycle loss</div>
+      </div>
+      <div class="factor-card tappable" onclick="showDrilldown('quality-oee')">
+        <div class="factor-val" style="color:#6554C0">99.8%</div>
+        <div class="factor-lbl">Quality</div>
+        <div class="factor-impact" style="background:#F3F0FF;color:#6554C0">3 scrap units</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">OEE Loss Waterfall</div>
+    <div style="background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:12px;box-shadow:var(--shadow)">
+      ${buildWaterfall()}
+    </div>
+  </div>
+
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Top Downtime Events <span style="color:var(--brand);cursor:pointer;font-size:11px" onclick="showDrilldown('availability')">See all ›</span></div>
+    ${DD_DATA.downtime.slice(0,2).map(dt => buildDTItem(dt)).join('')}
+  </div>
+
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Orders Contributing to Loss</div>
+    ${buildOrderImpactList()}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'OEE Analysis', badge:'72.4%', html: h };
+}
+
+function buildWaterfall() {
+  const rows = [
+    { label:'Max OEE',      pct:100,  color:'var(--brd-lt)',   val:'100.0%', bold:false },
+    { label:'– Downtime',   pct:11.8, color:'var(--error)',    val:'–11.8%', bold:false },
+    { label:'Availability', pct:88.2, color:'var(--brand)',    val:'88.2%',  bold:false },
+    { label:'– Speed Loss', pct:15.8, color:'var(--warn)',     val:'–15.8%', bold:false },
+    { label:'Performance',  pct:72.4, color:'#36B37E',         val:'72.4%',  bold:false },
+    { label:'– Scrap',      pct:0.1,  color:'#6554C0',         val:'–0.1%',  bold:false },
+    { label:'OEE',          pct:72.4, color:'linear-gradient(90deg,var(--brand),#36B37E)', val:'72.4%', bold:true }
+  ];
+  return rows.map(r => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+      <div style="width:80px;font-size:11px;color:${r.bold?'var(--text)':'var(--text2)'};font-weight:${r.bold?700:400};flex-shrink:0">${r.label}</div>
+      <div style="flex:1;height:10px;background:var(--brd-lt);border-radius:5px;overflow:hidden">
+        <div style="width:${r.pct}%;height:100%;background:${r.color};border-radius:5px;transition:width .6s"></div>
+      </div>
+      <div style="font-size:12px;font-weight:${r.bold?700:600};color:${r.bold?'var(--text)':'var(--text2)'};width:42px;text-align:right">${r.val}</div>
+    </div>`).join('');
+}
+
+function buildOrderImpactList() {
+  const orders = [
+    { id:'PO-2026-0113', issue:'Speed loss +14.3%', type:'warn' },
+    { id:'PO-2026-0113', issue:'2 units scrapped (WLD-001)', type:'error' },
+    { id:'PO-2026-0115', issue:'1 unit scrapped (DIM-005)', type:'error' },
+    { id:'PO-2026-0112', issue:'3 units reworked (SRF-002)', type:'warn' }
+  ];
+  return orders.map(o => `
+    <div class="od-row" style="margin-bottom:7px">
+      <div class="od-head">
+        <span class="od-id">${o.id}</span>
+        <span class="od-status ${o.type==='error'?'nc-type-scrap':'nc-type-rework'}">${o.type==='error'?'Quality Loss':'Speed Loss'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2)">${o.issue}</div>
+    </div>`).join('');
+}
+
+function buildDTItem(dt) {
+  return `
+  <div class="dt-item">
+    <div class="dt-dot ${dt.color}"></div>
+    <div class="dt-body">
+      <div class="dt-head">
+        <span class="dt-type">${dt.type}</span>
+        <span class="dt-dur">${dt.dur} min</span>
+      </div>
+      <div class="dt-meta">${dt.time} &nbsp;|&nbsp; ${dt.resource} &nbsp;|&nbsp; Code: ${dt.code}</div>
+      <div class="dt-impact">OEE Impact: ${dt.impact}</div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────
+   AVAILABILITY  88.2%
+───────────────────────────────────── */
+function buildAvailability() {
+  const totalShift = 480, totalDown = 95;
+  const avail = (((totalShift-totalDown)/totalShift)*100).toFixed(1);
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Shift Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--brand)">${avail}%</div><div class="dd-stat-lbl">Availability</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${totalDown} min</div><div class="dd-stat-lbl">Total Downtime</div></div>
+      <div class="dd-stat"><div class="dd-stat-val">${totalShift-totalDown} min</div><div class="dd-stat-lbl">Uptime</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Downtime Events (3 events today)</div>
+    ${DD_DATA.downtime.map(dt => buildDTItem(dt)).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Downtime by Category</div>
+    <div style="background:var(--base);border-radius:10px;border:1px solid var(--brd-lt);padding:12px;box-shadow:var(--shadow)">
+      ${[
+        {lbl:'Machine Fault',      min:45, color:'var(--error)'},
+        {lbl:'Planned Maintenance', min:30, color:'var(--brand)'},
+        {lbl:'Material Shortage',   min:20, color:'var(--warn)'}
+      ].map(c=>`
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="width:110px;font-size:12px;color:var(--text2);flex-shrink:0">${c.lbl}</div>
+          <div style="flex:1;height:10px;background:var(--brd-lt);border-radius:5px;overflow:hidden">
+            <div style="width:${(c.min/totalDown*100).toFixed(0)}%;height:100%;background:${c.color};border-radius:5px"></div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);width:40px;text-align:right">${c.min} min</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Availability Analysis', badge:'88.2%', html: h };
+}
+
+/* ─────────────────────────────────────
+   PERFORMANCE  82.1%
+───────────────────────────────────── */
+function buildPerformance() {
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Cycle Time Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:#36B37E">82.1%</div><div class="dd-stat-lbl">Performance</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">+14.3%</div><div class="dd-stat-lbl">Worst Loss</div></div>
+      <div class="dd-stat"><div class="dd-stat-val">2.4 min</div><div class="dd-stat-lbl">Avg Actual</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Cycle Time vs Target by Order</div>
+    ${DD_DATA.performance.map(p => {
+      const maxCt = Math.max(p.actual, p.planned) * 1.1;
+      const slow = p.delta > 0;
+      return `
+      <div class="perf-row">
+        <div class="perf-head">
+          <span class="perf-id">${p.order}</span>
+          <span class="perf-delta ${slow?'slow':'fast'}">${slow?'+':''}${p.delta.toFixed(1)}% ${slow?'slower':'faster'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:6px">${p.op} &nbsp;&bull;&nbsp; ${p.units} units produced</div>
+        <div class="perf-bars">
+          <div class="perf-bar-lbl">Actual</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="perf-bar-track" style="flex:1">
+              <div class="perf-bar-fill" style="width:${(p.actual/maxCt*100).toFixed(0)}%;background:${slow?'var(--error)':'var(--success)'}"></div>
+            </div>
+            <div class="perf-bar-val">${p.actual} min</div>
+          </div>
+        </div>
+        <div class="perf-bars" style="margin-top:4px">
+          <div class="perf-bar-lbl">Target</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="perf-bar-track" style="flex:1">
+              <div class="perf-bar-fill" style="width:${(p.planned/maxCt*100).toFixed(0)}%;background:var(--brand)"></div>
+            </div>
+            <div class="perf-bar-val">${p.planned} min</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Orders Not Yet Started (Performance Risk)</div>
+    ${ORDERS.filter(o=>o.progress===0&&o.status==='Released').map(o=>`
+    <div class="od-row" style="margin-bottom:7px">
+      <div class="od-head"><span class="od-id">${o.id}</span><span class="nc-type-rework od-status">Not Started</span></div>
+      <div style="font-size:12px;color:var(--text2)">${o.op} &nbsp;&bull;&nbsp; Target qty: ${o.qty} ${o.unit} &nbsp;&bull;&nbsp; Due: ${o.due}</div>
+    </div>`).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Performance Analysis', badge:'82.1%', html: h };
+}
+
+/* ─────────────────────────────────────
+   QUALITY (from OEE)  99.8%
+───────────────────────────────────── */
+function buildQualityOEE() {
+  const scrap = DD_DATA.nc_log.filter(n=>n.type==='Scrap');
+  const rework = DD_DATA.nc_log.filter(n=>n.type==='Rework');
+  const totalScrap = scrap.reduce((s,n)=>s+n.qty,0);
+  const totalRework = rework.reduce((s,n)=>s+n.qty,0);
+  const totalGood = 47;
+  const total = totalGood + totalScrap + totalRework;
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Quality Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:#6554C0">99.8%</div><div class="dd-stat-lbl">Quality Rate</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--success)">${totalGood}</div><div class="dd-stat-lbl">Good Units</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${totalScrap}</div><div class="dd-stat-lbl">Scrap</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${totalRework}</div><div class="dd-stat-lbl">Rework</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Scrap Events <span style="color:var(--error);background:var(--error-bg);padding:2px 6px;border-radius:4px;font-size:11px">${totalScrap} units</span></div>
+    ${scrap.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Rework Events <span style="color:var(--warn);background:var(--warn-bg);padding:2px 6px;border-radius:4px;font-size:11px">${totalRework} units</span></div>
+    ${rework.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Quality Analysis (OEE)', badge:'99.8%', html: h };
+}
+
+function buildNCRow(nc) {
+  return `
+  <div class="nc-row">
+    <div class="nc-type-badge ${nc.type==='Scrap'?'nc-type-scrap':'nc-type-rework'}">${nc.type}</div>
+    <div class="nc-body">
+      <div class="nc-title">${nc.desc}</div>
+      <div class="nc-meta">
+        Order: ${nc.order} &nbsp;&bull;&nbsp; ${nc.op}<br>
+        Code: ${nc.code} &nbsp;&bull;&nbsp; Material: ${nc.mat} &nbsp;&bull;&nbsp; Time: ${nc.time}
+      </div>
+      <div class="nc-qty-badge">${nc.qty} unit${nc.qty>1?'s':''} affected</div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────
+   FPY  94.2%
+───────────────────────────────────── */
+function buildFPY() {
+  const scrap = DD_DATA.nc_log.filter(n=>n.type==='Scrap');
+  const rework = DD_DATA.nc_log.filter(n=>n.type==='Rework');
+  const totalScrap  = scrap.reduce((s,n)=>s+n.qty,0);
+  const totalRework = rework.reduce((s,n)=>s+n.qty,0);
+  const totalGood = 44;
+  const total = totalGood + totalScrap + totalRework;
+  const fpy = (totalGood/total*100).toFixed(1);
+  
+  // FPY by order
+  const orderFPY = {};
+  ORDERS.filter(o=>o.progress>0).forEach(o=>{
+    const produced = Math.round(o.qty * o.progress/100);
+    const s = scrap.filter(n=>n.order===o.id).reduce((a,n)=>a+n.qty,0);
+    const r = rework.filter(n=>n.order===o.id).reduce((a,n)=>a+n.qty,0);
+    orderFPY[o.id] = { id:o.id, op:o.op, produced, scrap:s, rework:r, good:produced-s-r };
+  });
+
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">FPY Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--success)">${fpy}%</div><div class="dd-stat-lbl">First Pass Yield</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--success)">${totalGood}</div><div class="dd-stat-lbl">Good</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${totalRework}</div><div class="dd-stat-lbl">Rework</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${totalScrap}</div><div class="dd-stat-lbl">Scrap</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">FPY by Production Order</div>
+    ${Object.values(orderFPY).map(o => {
+      const fpyPct = o.produced>0?(o.good/o.produced*100).toFixed(1):'—';
+      const fpyNum = parseFloat(fpyPct)||100;
+      return `
+      <div class="od-row" style="margin-bottom:7px">
+        <div class="od-head">
+          <span class="od-id">${o.id}</span>
+          <span class="od-status ${fpyNum<95?'nc-type-scrap':fpyNum<100?'nc-type-rework':'badge-released'}">${fpyPct}% FPY</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:5px">${o.op}</div>
+        <div style="display:flex;gap:10px;font-size:11px">
+          <span style="color:var(--success)">&#10003; ${o.good} Good</span>
+          ${o.rework>0?`<span style="color:var(--warn)">&#8635; ${o.rework} Rework</span>`:''}
+          ${o.scrap>0?`<span style="color:var(--error)">&#10007; ${o.scrap} Scrap</span>`:''}
+        </div>
+        <div style="height:6px;background:var(--brd-lt);border-radius:3px;overflow:hidden;margin-top:6px">
+          <div style="width:${fpyNum}%;height:100%;background:${fpyNum>=98?'var(--success)':fpyNum>=95?'var(--warn)':'var(--error)'};border-radius:3px"></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Rework — Which Orders Caused It</div>
+    ${rework.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Scrap — Which Orders Caused It</div>
+    ${scrap.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'First Pass Yield Analysis', badge:'94.2%', html: h };
+}
+
+/* ─────────────────────────────────────
+   SCHEDULE ADHERENCE  80%
+───────────────────────────────────── */
+function buildSchedule() {
+  const overdue    = ORDERS.filter(o=>o.overdue);
+  const atRisk     = ORDERS.filter(o=>!o.overdue && o.progress===0 && o.due==='15.05.2026');
+  const onSchedule = ORDERS.filter(o=>!o.overdue && !(o.progress===0 && o.due==='15.05.2026'));
+
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Adherence Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">80%</div><div class="dd-stat-lbl">On Schedule</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${overdue.length}</div><div class="dd-stat-lbl">Overdue</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${atRisk.length}</div><div class="dd-stat-lbl">At Risk</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--success)">${onSchedule.length}</div><div class="dd-stat-lbl">On Track</div></div>
+    </div>
+  </div>
+
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title" style="color:var(--error)">Overdue Orders (${overdue.length})</div>
+    ${overdue.map(o=>buildOrderCard(o,'error','Overdue — 1 day late')).join('')}
+  </div>
+
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title" style="color:var(--warn)">At Risk — Due Today, Not Started (${atRisk.length})</div>
+    ${atRisk.map(o=>buildOrderCard(o,'warn','Due today — not started')).join('')}
+  </div>
+
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title" style="color:var(--success)">On Schedule (${onSchedule.length})</div>
+    ${onSchedule.map(o=>buildOrderCard(o,'success','')).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Schedule Adherence', badge:'80%', html: h };
+}
+
+function buildOrderCard(o, severity, note) {
+  const colors = { error:'var(--error)', warn:'var(--warn)', success:'var(--success)' };
+  const bgcols = { error:'var(--error-bg)', warn:'var(--warn-bg)', success:'var(--success-bg)' };
+  return `
+  <div class="od-row" style="margin-bottom:8px;border-left:3px solid ${colors[severity]}">
+    <div class="od-head">
+      <span class="od-id">${o.id}</span>
+      ${note?`<span class="od-status" style="background:${bgcols[severity]};color:${colors[severity]}">${note}</span>`:''}
+    </div>
+    <div class="od-grid">
+      <div class="od-field"><div class="od-field-lbl">Material</div><div class="od-field-val" style="font-size:12px">${o.mat}</div></div>
+      <div class="od-field"><div class="od-field-lbl">Operation</div><div class="od-field-val" style="font-size:12px">${o.op}</div></div>
+      <div class="od-field"><div class="od-field-lbl">Qty</div><div class="od-field-val">${o.qty} ${o.unit}</div></div>
+      <div class="od-field"><div class="od-field-lbl">Due Date</div><div class="od-field-val" style="color:${severity==='error'?'var(--error)':'var(--text)'}">${o.due}</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="od-progress" style="flex:1"><div class="od-progress-fill" style="width:${o.progress}%;background:${colors[severity]}"></div></div>
+      <div style="font-size:11px;font-weight:700;color:${colors[severity]}">${o.progress}%</div>
+    </div>
+    <div class="od-progress-label">${o.wc} &nbsp;&bull;&nbsp; ${o.res}</div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────
+   SCRAP RATE  2.1%
+───────────────────────────────────── */
+function buildScrap() {
+  const scrap = DD_DATA.nc_log.filter(n=>n.type==='Scrap');
+  const totalScrap = scrap.reduce((s,n)=>s+n.qty,0);
+  const totalProduced = 47;
+  const scrapRate = (totalScrap/totalProduced*100).toFixed(1);
+
+  // Scrap by order
+  const byOrder = {};
+  scrap.forEach(nc=>{
+    if(!byOrder[nc.order]) byOrder[nc.order]={order:nc.order,qty:0,codes:[]};
+    byOrder[nc.order].qty += nc.qty;
+    byOrder[nc.order].codes.push(nc.code+': '+nc.desc.split('—')[0].trim());
+  });
+
+  // Scrap by defect code
+  const byCode = {};
+  scrap.forEach(nc=>{
+    if(!byCode[nc.code]) byCode[nc.code]={code:nc.code,desc:nc.desc.split('—')[0].trim(),qty:0};
+    byCode[nc.code].qty += nc.qty;
+  });
+
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Scrap Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${scrapRate}%</div><div class="dd-stat-lbl">Scrap Rate</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${totalScrap}</div><div class="dd-stat-lbl">Scrapped Units</div></div>
+      <div class="dd-stat"><div class="dd-stat-val">${totalProduced}</div><div class="dd-stat-lbl">Total Produced</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Scrap by Production Order</div>
+    ${Object.values(byOrder).map(o=>`
+    <div class="od-row" style="margin-bottom:7px;border-left:3px solid var(--error)">
+      <div class="od-head"><span class="od-id">${o.order}</span><span class="nc-type-scrap od-status">${o.qty} unit${o.qty>1?'s':''} scrapped</span></div>
+      <div style="font-size:11px;color:var(--text2);margin-top:3px">${o.codes.join(' &bull; ')}</div>
+    </div>`).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Scrap by Defect Code</div>
+    <div class="defect-table">
+      <div class="defect-head"><span>Code</span><span>Description</span><span>Units</span><span>Type</span></div>
+      ${Object.values(byCode).map(d=>`
+      <div class="defect-row">
+        <div class="defect-code">${d.code}</div>
+        <div class="defect-desc">${d.desc}</div>
+        <div class="defect-qty" style="color:var(--error)">${d.qty}</div>
+        <div><span class="defect-type nc-type-scrap">Scrap</span></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Scrap Event Detail</div>
+    ${scrap.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Scrap Rate Analysis', badge:'2.1%', html: h };
+}
+
+/* ─────────────────────────────────────
+   OVERDUE ORDERS
+───────────────────────────────────── */
+function buildOverdue() {
+  const overdue = ORDERS.filter(o=>o.overdue);
+  const atRisk  = ORDERS.filter(o=>!o.overdue && o.progress===0 && o.due==='15.05.2026');
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Overdue Orders (${overdue.length})</div>
+    ${overdue.map(o=>`
+    <div class="od-row" style="border-left:3px solid var(--error);margin-bottom:8px">
+      <div class="od-head">
+        <span class="od-id">${o.id}</span>
+        <span class="nc-type-scrap od-status">1 day overdue</span>
+      </div>
+      <div class="od-grid">
+        <div class="od-field"><div class="od-field-lbl">Material</div><div class="od-field-val" style="font-size:12px">${o.mat}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Operation</div><div class="od-field-val" style="font-size:12px">${o.op}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Qty Ordered</div><div class="od-field-val">${o.qty} ${o.unit}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Qty Done</div><div class="od-field-val">${Math.round(o.qty*o.progress/100)} ${o.unit}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Due Date</div><div class="od-field-val" style="color:var(--error)">${o.due}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Work Center</div><div class="od-field-val" style="font-size:11px">${o.wc}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+        <div class="od-progress" style="flex:1"><div class="od-progress-fill" style="width:${o.progress}%;background:var(--error)"></div></div>
+        <div style="font-size:11px;font-weight:700;color:var(--error)">${o.progress}% complete</div>
+      </div>
+      <div class="od-progress-label" style="margin-bottom:6px">${o.res} &nbsp;&bull;&nbsp; SFC: ${o.sfc}</div>
+      <div style="font-size:11px;color:var(--error);background:var(--error-bg);padding:6px 8px;border-radius:6px;margin-top:4px">
+        Root cause: Machine fault MF-001 on RES-003 caused 20 min downtime at 12:40
+      </div>
+      <div class="cp-link" onclick="openOrderInOperator('${o.id}')">
+        Open in Operator Dashboard &#8250;
+      </div>
+    </div>`).join('')}
+  </div>
+  ${atRisk.length>0?`
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title" style="color:var(--warn)">At Risk — Due Today, Not Yet Started (${atRisk.length})</div>
+    ${atRisk.map(o=>buildOrderCard(o,'warn','Due today — not started')).join('')}
+  </div>`:''}
+  <div class="dd-bot-space"></div>`;
+  return { title:'Overdue Orders', badge:overdue.length.toString(), html: h };
+}
+
+/* ─────────────────────────────────────
+   COMPONENTS PENDING ISSUE
+───────────────────────────────────── */
+function buildCompPending() {
+  const pending = DD_DATA.comp_pending;
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Pending Issue Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${pending.length}</div><div class="dd-stat-lbl">Components</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${pending.reduce((s,c)=>s+c.req,0)} EA</div><div class="dd-stat-lbl">Total Qty</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">1</div><div class="dd-stat-lbl">Critical</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Components Requiring Issue</div>
+    ${pending.map(c=>`
+    <div class="cp-row">
+      <div class="cp-head">
+        <div>
+          <div class="cp-id">${c.id}${c.critical?' <span style="font-size:10px;color:var(--error);background:var(--error-bg);padding:1px 5px;border-radius:3px">Critical</span>':''}</div>
+          <div class="cp-desc">${c.desc}</div>
+        </div>
+        <div class="cp-missing">${c.req - c.issued} ${c.unit} missing</div>
+      </div>
+      <div class="cp-grid">
+        <div class="cp-field"><div class="cp-lbl">Required</div><div class="cp-val">${c.req} ${c.unit}</div></div>
+        <div class="cp-field"><div class="cp-lbl">Issued</div><div class="cp-val" style="color:var(--error)">${c.issued} ${c.unit}</div></div>
+        <div class="cp-field"><div class="cp-lbl">Storage</div><div class="cp-val" style="font-size:12px">${c.storage}</div></div>
+      </div>
+      <div class="cp-bar-wrap"><div class="cp-bar-fill" style="width:${c.req>0?(c.issued/c.req*100):0}%;background:var(--error)"></div></div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:6px">
+        For order: <strong>${c.order}</strong> &nbsp;&bull;&nbsp; Batch: ${c.batch}
+      </div>
+      <div class="cp-link" onclick="openOrderInOperator('${c.order}')">
+        Open in Operator Dashboard to issue &#8250;
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Components Pending Issue', badge:pending.length.toString(), html: h };
+}
+
+/* ─────────────────────────────────────
+   NC DETAIL (Quality tab alert)
+───────────────────────────────────── */
+function buildNCDetail() {
+  const allNC = DD_DATA.nc_log;
+  const scrap  = allNC.filter(n=>n.type==='Scrap');
+  const rework = allNC.filter(n=>n.type==='Rework');
+  const totalScrap  = scrap.reduce((s,n)=>s+n.qty,0);
+  const totalRework = rework.reduce((s,n)=>s+n.qty,0);
+
+  // Group all defect codes
+  const byCode = {};
+  allNC.forEach(nc=>{
+    if(!byCode[nc.code]) byCode[nc.code]={code:nc.code,desc:nc.desc.split('—')[0].trim(),scrap:0,rework:0};
+    if(nc.type==='Scrap')  byCode[nc.code].scrap  += nc.qty;
+    if(nc.type==='Rework') byCode[nc.code].rework += nc.qty;
+  });
+
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Non-Conformance Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${totalScrap}</div><div class="dd-stat-lbl">Scrap Units</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${totalRework}</div><div class="dd-stat-lbl">Rework Units</div></div>
+      <div class="dd-stat"><div class="dd-stat-val">${allNC.length}</div><div class="dd-stat-lbl">NC Events</div></div>
+      <div class="dd-stat"><div class="dd-stat-val">${Object.keys(byCode).length}</div><div class="dd-stat-lbl">Defect Codes</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">By Defect Code</div>
+    <div class="defect-table">
+      <div class="defect-head"><span>Code</span><span>Description</span><span>Scrap</span><span>Rework</span></div>
+      ${Object.values(byCode).map(d=>`
+      <div class="defect-row">
+        <div class="defect-code">${d.code}</div>
+        <div class="defect-desc">${d.desc}</div>
+        <div class="defect-qty" style="color:var(--error)">${d.scrap||'—'}</div>
+        <div class="defect-qty" style="color:var(--warn)">${d.rework||'—'}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Rework — Orders Affected</div>
+    ${rework.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Scrap — Orders Affected</div>
+    ${scrap.map(nc=>buildNCRow(nc)).join('')}
+  </div>
+  <div class="dd-bot-space"></div>`;
+  return { title:'Non-Conformance Detail', badge:`${totalScrap+totalRework} units`, html: h };
+}
+
+/* ─────────────────────────────────────
+   HELPER: Open order in operator app
+───────────────────────────────────── */
+function openOrderInOperator(orderId) {
+  openOrder(orderId);
+}
+/* ════════════════════════════════════════════════════════
+   SETTINGS  — localStorage keys: dm_base_url, dm_token_url,
+               dm_client_id, dm_client_secret, dm_plant
+════════════════════════════════════════════════════════ */
+var guideOpen = true;
+
+function toggleGuide() {
+  guideOpen = !guideOpen;
+  const body    = document.getElementById('guide-body');
+  const chevron = document.getElementById('guide-chevron');
+  body.classList.toggle('stg-collapsed', !guideOpen);
+  chevron.style.transform = guideOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+
+function toggleSecret() {
+  const inp = document.getElementById('cfg-client-secret');
+  const ico = document.getElementById('eye-icon');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  ico.innerHTML = show
+    ? '<line x1="1" y1="1" x2="23" y2="23"/><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>'
+    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+function loadSettings() {
+  try {
+    const get = k => localStorage.getItem(k) || '';
+    document.getElementById('cfg-base-url').value      = get('dm_base_url');
+    document.getElementById('cfg-token-url').value     = get('dm_token_url');
+    document.getElementById('cfg-client-id').value     = get('dm_client_id');
+    document.getElementById('cfg-client-secret').value = get('dm_client_secret');
+    document.getElementById('cfg-plant').value         = get('dm_plant');
+  } catch(e) { /* localStorage unavailable */ }
+  updateConnectionBadge();
+}
+
+function saveSettings() {
+  const vals = {
+    dm_base_url:      document.getElementById('cfg-base-url').value.trim(),
+    dm_token_url:     document.getElementById('cfg-token-url').value.trim(),
+    dm_client_id:     document.getElementById('cfg-client-id').value.trim(),
+    dm_client_secret: document.getElementById('cfg-client-secret').value.trim(),
+    dm_plant:         document.getElementById('cfg-plant').value.trim()
+  };
+  const missing = ['dm_base_url','dm_token_url','dm_client_id','dm_client_secret','dm_plant']
+    .filter(k => !vals[k]);
+  if (missing.length) {
+    toast('Please fill all required fields', 't-error');
+    return;
+  }
+  try {
+    Object.entries(vals).forEach(([k,v]) => localStorage.setItem(k, v));
+  } catch(e) { /* localStorage unavailable */ }
+  // Update DM_API runtime values
+  DM_API.baseUrl  = vals.dm_base_url;
+  DM_API.tokenUrl = vals.dm_token_url;
+  updateConnectionBadge();
+  toast('Settings saved', 't-success');
+}
+
+function updateConnectionBadge() {
+  const badge = document.getElementById('stg-conn-badge');
+  if (!badge) return;
+  let hasAll = false;
+  try {
+    hasAll = ['dm_base_url','dm_token_url','dm_client_id','dm_client_secret','dm_plant']
+      .every(k => localStorage.getItem(k));
+  } catch(e) { /* localStorage unavailable */ }
+  badge.textContent = hasAll ? 'Configured' : 'Not configured';
+  badge.className   = 'stg-badge ' + (hasAll ? 'stg-badge-ok' : 'stg-badge-off');
+}
+
+async function testConnection() {
+  const tokenUrl = document.getElementById('cfg-token-url').value.trim();
+  const clientId = document.getElementById('cfg-client-id').value.trim();
+  const secret   = document.getElementById('cfg-client-secret').value.trim();
+  if (!tokenUrl || !clientId || !secret) {
+    toast('Enter Token URL, Client ID and Secret first', 't-error');
+    return;
+  }
+  toast('Testing connection…', 't-dark');
+  try {
+    const resp = await fetch(tokenUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `grant_type=client_credentials&client_id=${encodeURIComponent(clientId)}&client_secret=${encodeURIComponent(secret)}`
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data.access_token) {
+        toast('Connection successful — token received', 't-success');
+        const badge = document.getElementById('stg-conn-badge');
+        badge.textContent = 'Connected';
+        badge.className   = 'stg-badge stg-badge-ok';
+      } else {
+        toast('Token endpoint responded but no token returned', 't-error');
+      }
+    } else {
+      toast(`Connection failed — HTTP ${resp.status}`, 't-error');
+    }
+  } catch (e) {
+    toast('Connection failed — ' + (e.message || 'network error'), 't-error');
+  }
+}
+
+/* Apply saved settings on load */
+loadSettings();
+/* ─────────────────────────────────────
+   HOME DRILL-DOWN: ALL ORDERS
+───────────────────────────────────── */
+function buildHomeOrders() {
+  const total    = ORDERS.length;
+  const active   = ORDERS.filter(o => o.status === 'In Progress').length;
+  const released = ORDERS.filter(o => o.status === 'Released' && !o.overdue).length;
+  const overdue  = ORDERS.filter(o => o.overdue).length;
+
+  const col = o => o.overdue ? 'var(--error)' : o.status === 'In Progress' ? 'var(--brand)' : 'var(--brd)';
+  const bg  = o => o.overdue ? 'var(--error-bg)' : o.status === 'In Progress' ? 'var(--info-bg)' : 'var(--bg)';
+  const lbl = o => o.overdue ? 'Overdue' : o.status;
+
+  const rows = ORDERS.map(o => {
+    const produced = Math.round(o.qty * o.progress / 100);
+    return `
+    <div class="od-row" style="margin-bottom:8px;border-left:3px solid ${col(o)}">
+      <div class="od-head">
+        <span class="od-id">${o.id}</span>
+        <span class="od-status" style="background:${bg(o)};color:${col(o)}">${lbl(o)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:7px">${o.matDesc}</div>
+      <div class="od-grid">
+        <div class="od-field"><div class="od-field-lbl">Operation</div><div class="od-field-val" style="font-size:12px">${o.op}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Work Centre</div><div class="od-field-val" style="font-size:12px">${o.wc}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Qty Done</div><div class="od-field-val">${produced} / ${o.qty} ${o.unit}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Due Date</div><div class="od-field-val" style="color:${o.overdue ? 'var(--error)' : 'var(--text)'}">${o.due}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+        <div class="od-progress" style="flex:1"><div class="od-progress-fill" style="width:${o.progress}%;background:${col(o)}"></div></div>
+        <span style="font-size:11px;font-weight:700;color:${col(o)}">${o.progress}%</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Today&#x2019;s Summary</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--brand)">${total}</div><div class="dd-stat-lbl">Total</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${active}</div><div class="dd-stat-lbl">In Progress</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--text2)">${released}</div><div class="dd-stat-lbl">Released</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--error)">${overdue}</div><div class="dd-stat-lbl">Overdue</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">All Orders</div>
+    ${rows}
+  </div>
+  <div class="dd-bot-space"></div>`;
+
+  return { title:'Production Orders', sub:'Plant 1710 \u2014 15.05.2026 \u2014 Morning Shift', badge:`${total} orders`, html: h };
+}
+
+/* ─────────────────────────────────────
+   HOME DRILL-DOWN: ACTIVE ORDERS
+───────────────────────────────────── */
+function buildHomeActive() {
+  const active      = ORDERS.filter(o => o.status === 'In Progress');
+  const totalDone   = active.reduce((s,o) => s + Math.round(o.qty * o.progress / 100), 0);
+  const totalQty    = active.reduce((s,o) => s + o.qty, 0);
+  const avgProgress = Math.round(active.reduce((s,o) => s + o.progress, 0) / active.length);
+
+  const cards = active.map(o => {
+    const produced  = Math.round(o.qty * o.progress / 100);
+    const remaining = o.qty - produced;
+    return `
+    <div class="od-row" style="margin-bottom:10px;border-left:3px solid var(--brand)">
+      <div class="od-head">
+        <span class="od-id">${o.id}</span>
+        <span class="od-status" style="background:var(--info-bg);color:var(--brand)">In Progress</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${o.matDesc} &nbsp;&bull;&nbsp; ${o.op}</div>
+      <div class="od-grid">
+        <div class="od-field"><div class="od-field-lbl">Produced</div><div class="od-field-val" style="color:var(--success)">${produced} ${o.unit}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Remaining</div><div class="od-field-val">${remaining} ${o.unit}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Total Qty</div><div class="od-field-val">${o.qty} ${o.unit}</div></div>
+        <div class="od-field"><div class="od-field-lbl">Due Date</div><div class="od-field-val">${o.due}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin:8px 0 4px">
+        <div class="od-progress" style="flex:1;height:8px"><div class="od-progress-fill" style="width:${o.progress}%;background:var(--brand)"></div></div>
+        <span style="font-size:12px;font-weight:700;color:var(--brand)">${o.progress}%</span>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:8px">${o.wc} &nbsp;&bull;&nbsp; ${o.res}</div>
+      <div class="cp-link" onclick="openOrderInOperator('${o.id}')">Open in Operator App
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>`;
+  }).join('');
+
+  const h = `
+  <div class="dd-section">
+    <div class="dd-section-title">Active Now</div>
+    <div class="dd-stat-row">
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--warn)">${active.length}</div><div class="dd-stat-lbl">Active Orders</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--success)">${totalDone}</div><div class="dd-stat-lbl">Units Done</div></div>
+      <div class="dd-stat"><div class="dd-stat-val">${totalQty}</div><div class="dd-stat-lbl">Total Qty</div></div>
+      <div class="dd-stat"><div class="dd-stat-val" style="color:var(--brand)">${avgProgress}%</div><div class="dd-stat-lbl">Avg Progress</div></div>
+    </div>
+  </div>
+  <div class="dd-section" style="margin-top:14px">
+    <div class="dd-section-title">Orders in Progress</div>
+    ${cards}
+  </div>
+  <div class="dd-bot-space"></div>`;
+
+  return { title:'Active Orders', sub:'Plant 1710 \u2014 15.05.2026 \u2014 Morning Shift', badge:`${active.length} in progress`, html: h };
+}
+
+</script>
+</body>
+</html>
